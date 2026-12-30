@@ -1171,7 +1171,7 @@ aside#side{z-index:6}
   renderer.setClearColor(0x000000,0);
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);
-  camera.position.set(0,2.2,12);
+  camera.position.set(0,1.15,13.8);
   camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0x9ebaff,0x100b2c,1.45));
   const key=new THREE.PointLight(0x65eaff,2.2,24);key.position.set(-4,3,5);scene.add(key);
@@ -1179,7 +1179,7 @@ aside#side{z-index:6}
   const pink=new THREE.PointLight(0xff5bba,1.1,18);pink.position.set(0,4,-3);scene.add(pink);
 
   const world=new THREE.Group();scene.add(world);
-  core=new THREE.Group();core.position.set(3.05,.15,-1.2);world.add(core);
+  core=new THREE.Group();core.position.set(3.8,.15,-1.2);world.add(core);
   const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,2),new THREE.MeshPhysicalMaterial({color:0x5c8dff,metalness:.68,roughness:.19,transparent:true,opacity:.34,wireframe:true}));
   core.add(orb);
   const inner=new THREE.Mesh(new THREE.SphereGeometry(.66,28,20),new THREE.MeshPhysicalMaterial({color:0x8cecff,metalness:.25,roughness:.12,transparent:true,opacity:.13}));
@@ -1214,6 +1214,67 @@ aside#side{z-index:6}
   const floorGlow=new THREE.Mesh(new THREE.PlaneGeometry(30,18),new THREE.MeshBasicMaterial({color:0x171b57,transparent:true,opacity:.11,side:THREE.DoubleSide}));
   floorGlow.rotation.x=-Math.PI/2;floorGlow.position.y=-2.78;world.add(floorGlow);
 
+
+  /* KODEX_ARCHIVE_ENVIRONMENT: monumental portal, layered architecture and atmospheric depth. */
+  scene.fog=new THREE.FogExp2(0x080b25,.027);
+  const architecture=new THREE.Group();scene.add(architecture);
+  const portal=new THREE.Group();portal.position.set(-.45,.15,-4.1);architecture.add(portal);
+  const ringMat=new THREE.MeshStandardMaterial({color:0x8a9cff,metalness:.82,roughness:.2,emissive:0x2638a8,emissiveIntensity:1.25});
+  const ringOuter=new THREE.Mesh(new THREE.TorusGeometry(3.35,.105,14,180),ringMat);portal.add(ringOuter);
+  const ringInner=new THREE.Mesh(new THREE.TorusGeometry(2.94,.026,8,180),new THREE.MeshBasicMaterial({color:0x72efff,transparent:true,opacity:.9}));portal.add(ringInner);
+  const ringFine=new THREE.Mesh(new THREE.TorusGeometry(3.58,.018,6,180),new THREE.MeshBasicMaterial({color:0xc28aff,transparent:true,opacity:.72}));portal.add(ringFine);
+  const gateCore=new THREE.Mesh(new THREE.CircleGeometry(2.88,96),new THREE.MeshBasicMaterial({color:0x17245b,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));gateCore.position.z=-.13;portal.add(gateCore);
+  const gateHalo=new THREE.Mesh(new THREE.TorusGeometry(2.35,.012,6,160),new THREE.MeshBasicMaterial({color:0x6b8fff,transparent:true,opacity:.5}));gateHalo.position.z=-.08;portal.add(gateHalo);
+  for(let i=0;i<4;i++){
+   const a=i*Math.PI/2+.2;
+   const node=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),new THREE.MeshBasicMaterial({color:i%2?0x8e7aff:0x79f5ff}));
+   node.position.set(Math.cos(a)*3.35,Math.sin(a)*3.35,.03);portal.add(node);
+  }
+  // Tall monoliths frame the gateway and establish a deep sci-fi archive hall.
+  const pillarMat=new THREE.MeshStandardMaterial({color:0x192957,metalness:.8,roughness:.27,emissive:0x101b54,emissiveIntensity:.7});
+  const trimMat=new THREE.MeshBasicMaterial({color:0x6eeaff,transparent:true,opacity:.62});
+  for(let side of [-1,1]){
+   for(let j=0;j<3;j++){
+    const h=5.2+j*.7,xp=side*(5.1+j*.75),zp=-2.4-j*2.7;
+    const pillar=new THREE.Mesh(new THREE.BoxGeometry(.34,h,.55),pillarMat);
+    pillar.position.set(xp,-.1,zp);pillar.rotation.z=side*-.035;architecture.add(pillar);
+    const edge=new THREE.Mesh(new THREE.BoxGeometry(.035,h*.94,.58),trimMat);
+    edge.position.set(xp-side*.2,-.1,zp+.3);architecture.add(edge);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(.72,.13,.82),ringMat);
+    cap.position.set(xp,h/2-.1,zp);architecture.add(cap);
+   }
+  }
+  // Floating architectural platforms and suspended luminous slabs.
+  const slabMat=new THREE.MeshStandardMaterial({color:0x27366f,metalness:.78,roughness:.22,emissive:0x182c73,emissiveIntensity:.55});
+  const slabs=[];
+  for(let i=0;i<(mobile?4:8);i++){
+   const side=i%2?1:-1,level=Math.floor(i/2);
+   const slab=new THREE.Mesh(new THREE.BoxGeometry(1.25+level*.18,.12,.72),slabMat);
+   slab.position.set(side*(3.5+level*.68),-2.1+level*.88,-2.4-level*1.05);
+   slab.rotation.z=side*.1;slab.userData={baseY:slab.position.y,phase:i*1.3};architecture.add(slab);slabs.push(slab);
+   const strip=new THREE.Mesh(new THREE.BoxGeometry(.9,.018,.75),trimMat);
+   strip.position.set(slab.position.x,slab.position.y+.07,slab.position.z);architecture.add(strip);
+  }
+  // Distant monolith skyline adds scale without covering the existing artwork.
+  for(let i=0;i<(mobile?7:13);i++){
+   const xPos=(i-6)*1.55;
+   const height=1.4+(i*37%9)*.48;
+   const tower=new THREE.Mesh(new THREE.BoxGeometry(.42,height,.5),new THREE.MeshStandardMaterial({color:0x17214a,metalness:.65,roughness:.38,emissive:0x111b4a,emissiveIntensity:.55}));
+   tower.position.set(xPos,-3.15+height/2,-10-(i%3)*1.8);architecture.add(tower);
+   const beacon=new THREE.Mesh(new THREE.BoxGeometry(.46,.025,.54),trimMat);
+   beacon.position.set(xPos,-3.15+height,-10-(i%3)*1.8);architecture.add(beacon);
+  }
+  // Soft light columns, deliberately translucent and depth-write free.
+  const beamMat=new THREE.MeshBasicMaterial({color:0x5b8cff,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false});
+  for(let i=0;i<5;i++){
+   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.7,7,18,1,true),beamMat);
+   beam.position.set(-5+i*2.5,1.0,-7.5);beam.rotation.z=(i-2)*-.1;architecture.add(beam);
+  }
+  const groundRing=new THREE.Mesh(new THREE.TorusGeometry(5.2,.018,6,180),new THREE.MeshBasicMaterial({color:0x586eff,transparent:true,opacity:.42}));
+  groundRing.rotation.x=Math.PI/2;groundRing.position.set(0,-2.7,-3);architecture.add(groundRing);
+  const groundRing2=new THREE.Mesh(new THREE.TorusGeometry(7.1,.012,6,180),new THREE.MeshBasicMaterial({color:0x8a63ff,transparent:true,opacity:.27}));
+  groundRing2.rotation.x=Math.PI/2;groundRing2.position.set(0,-2.72,-3);architecture.add(groundRing2);
+
   let px=0,py=0;
   if(!mobile)window.addEventListener('pointermove',e=>{px=(e.clientX/innerWidth-.5)*.65;py=(e.clientY/innerHeight-.5)*.35},{passive:true});
   function resize(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1:1.35));}
@@ -1226,10 +1287,12 @@ aside#side{z-index:6}
    const t=ms*.001;
    if(!reduced){
     core.rotation.y=t*.16;core.rotation.x=Math.sin(t*.22)*.12;
+    portal.rotation.z=Math.sin(t*.11)*.035;ringOuter.rotation.z=t*.035;ringInner.rotation.z=-t*.055;gateHalo.rotation.z=t*.08;
+    slabs.forEach(o=>{o.position.y=o.userData.baseY+Math.sin(t*.62+o.userData.phase)*.11});
     haloA.rotation.z=t*.18;haloB.rotation.y=-t*.14;
     crystals.forEach((o,i)=>{o.rotation.x+=.0025*(i+1);o.rotation.y+=.003*(i+1);if(o.userData.phase!==undefined)o.position.y=Math.sin(t*o.userData.speed+o.userData.phase)*1.8});
     dust.rotation.y=t*.012;dust.rotation.x=Math.sin(t*.08)*.025;
-    camera.position.x+=(px-camera.position.x)*.018;camera.position.y+=(2.2-py-camera.position.y)*.018;camera.lookAt(0,0,0);
+    camera.position.x+=(px-camera.position.x)*.018;camera.position.y+=(1.15-py-camera.position.y)*.018;camera.lookAt(0,0,0);
     grid.position.z=-2+(t%40)*.018;
    }
    renderer.render(scene,camera);
