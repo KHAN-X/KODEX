@@ -31,8 +31,10 @@ button,.btn{border:1px solid #fff3;box-shadow:inset 0 1px 8px #fff3}.on,#menu{ba
 input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex:none}select{background:#1d1650;color:#fff;border-radius:6px}
 #menu{animation:pulse 2s infinite}@keyframes pulse{50%{box-shadow:0 0 18px #ff5fa2}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <canvas id="c"></canvas>
+<canvas id="world3d" aria-hidden="true"></canvas>
 <div id="worldFx" aria-hidden="true"></div>
 <div id="worldHud" aria-hidden="true"><div class="worldBrand">KODEX<span>CREATIVE ENGINE</span></div><div class="worldStatus"><i></i> IMMERSIVE STUDIO</div></div>
 <button id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
@@ -1132,3 +1134,108 @@ input[type=range]{accent-color:#78dfff}
   button,.btn,aside details{transition:none!important}
 }
 </style>
+
+<style id="kodex-webgl-style">
+/* Real-time 3D atmosphere. The existing 2D artwork canvas and every studio control stay untouched. */
+#world3d{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;pointer-events:none;opacity:.72;mix-blend-mode:screen}
+#worldFx{z-index:2;opacity:.42}
+#worldHud{z-index:4}
+#menu{z-index:5}
+aside#side{z-index:6}
+#dock,#vdock{z-index:5}
+#toast{z-index:10}
+@media(max-width:700px){
+ #world3d{opacity:.34}
+}
+@media(prefers-reduced-motion:reduce){
+ #world3d{opacity:.2}
+}
+</style>
+<script id="KODEX_WEBGL_WORLD">
+/* KODEX immersive WebGL world — isolated from the original Studio/robot animation code. */
+(function(){
+ 'use strict';
+ function startWorld(){
+  if(!window.THREE)return;
+  const canvas=document.getElementById('world3d');
+  if(!canvas)return;
+  const THREE=window.THREE;
+  let renderer,scene,camera,core,haloA,haloB,crystals=[],dust,grid,rafTime=0,lastFrame=0;
+  const mobile=matchMedia('(max-width:700px)').matches;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{
+   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile, powerPreference:'low-power'});
+  }catch(e){canvas.style.display='none';return;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1:1.35));
+  renderer.setSize(innerWidth,innerHeight,false);
+  renderer.setClearColor(0x000000,0);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);
+  camera.position.set(0,2.2,12);
+  camera.lookAt(0,0,0);
+  scene.add(new THREE.HemisphereLight(0x9ebaff,0x100b2c,1.45));
+  const key=new THREE.PointLight(0x65eaff,2.2,24);key.position.set(-4,3,5);scene.add(key);
+  const rim=new THREE.PointLight(0xa16cff,2.8,22);rim.position.set(4,-1,3);scene.add(rim);
+  const pink=new THREE.PointLight(0xff5bba,1.1,18);pink.position.set(0,4,-3);scene.add(pink);
+
+  const world=new THREE.Group();scene.add(world);
+  core=new THREE.Group();core.position.set(3.05,.15,-1.2);world.add(core);
+  const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,2),new THREE.MeshPhysicalMaterial({color:0x5c8dff,metalness:.68,roughness:.19,transparent:true,opacity:.34,wireframe:true}));
+  core.add(orb);
+  const inner=new THREE.Mesh(new THREE.SphereGeometry(.66,28,20),new THREE.MeshPhysicalMaterial({color:0x8cecff,metalness:.25,roughness:.12,transparent:true,opacity:.13}));
+  core.add(inner);
+  haloA=new THREE.Mesh(new THREE.TorusGeometry(1.52,.018,8,120),new THREE.MeshBasicMaterial({color:0x71eaff,transparent:true,opacity:.9}));
+  haloA.rotation.set(.9,.25,.25);core.add(haloA);
+  haloB=new THREE.Mesh(new THREE.TorusGeometry(1.82,.012,6,120),new THREE.MeshBasicMaterial({color:0xb18aff,transparent:true,opacity:.7}));
+  haloB.rotation.set(1.15,-.4,.5);core.add(haloB);
+  const knot=new THREE.Mesh(new THREE.TorusKnotGeometry(.48,.012,90,8,2,3),new THREE.MeshBasicMaterial({color:0xff80c8,transparent:true,opacity:.82}));
+  knot.rotation.set(.4,.2,.7);core.add(knot);crystals.push(knot);
+
+  for(let i=0;i<(mobile?3:6);i++){
+   const geo=new THREE.OctahedronGeometry(.22+(i%3)*.09,0);
+   const mat=new THREE.MeshStandardMaterial({color:i%2?0x8d7cff:0x70eaff,metalness:.72,roughness:.22,transparent:true,opacity:.62,wireframe:i%2===0});
+   const shard=new THREE.Mesh(geo,mat);
+   const a=i/6*Math.PI*2;
+   shard.position.set(Math.cos(a)*(mobile?3.1:5.3),Math.sin(a*1.7)*1.6, -1.5-Math.random()*2);
+   shard.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+   shard.userData={phase:a,speed:.18+i*.035};world.add(shard);crystals.push(shard);
+  }
+  const count=mobile?190:520,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+   positions[i*3]=(Math.random()-.5)*19;
+   positions[i*3+1]=(Math.random()-.5)*11;
+   positions[i*3+2]=-1-Math.random()*13;
+   const c=new THREE.Color(i%3===0?0x70eaff:i%3===1?0x9b82ff:0xff83c8);
+   colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;
+  }
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(positions,3));pg.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  dust=new THREE.Points(pg,new THREE.PointsMaterial({size:mobile?.035:.045,vertexColors:true,transparent:true,opacity:.82,depthWrite:false,blending:THREE.AdditiveBlending}));world.add(dust);
+  grid=new THREE.GridHelper(32,48,0x526dff,0x24376d);grid.position.set(0,-2.75,-2);grid.material.transparent=true;grid.material.opacity=.2;world.add(grid);
+  const floorGlow=new THREE.Mesh(new THREE.PlaneGeometry(30,18),new THREE.MeshBasicMaterial({color:0x171b57,transparent:true,opacity:.11,side:THREE.DoubleSide}));
+  floorGlow.rotation.x=-Math.PI/2;floorGlow.position.y=-2.78;world.add(floorGlow);
+
+  let px=0,py=0;
+  if(!mobile)window.addEventListener('pointermove',e=>{px=(e.clientX/innerWidth-.5)*.65;py=(e.clientY/innerHeight-.5)*.35},{passive:true});
+  function resize(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1:1.35));}
+  window.addEventListener('resize',resize,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)renderer.setAnimationLoop(null);else renderer.setAnimationLoop(draw)});
+  function draw(ms){
+   if(document.hidden)return;
+   if(!reduced && ms-lastFrame<(mobile?45:30))return;
+   lastFrame=ms;
+   const t=ms*.001;
+   if(!reduced){
+    core.rotation.y=t*.16;core.rotation.x=Math.sin(t*.22)*.12;
+    haloA.rotation.z=t*.18;haloB.rotation.y=-t*.14;
+    crystals.forEach((o,i)=>{o.rotation.x+=.0025*(i+1);o.rotation.y+=.003*(i+1);if(o.userData.phase!==undefined)o.position.y=Math.sin(t*o.userData.speed+o.userData.phase)*1.8});
+    dust.rotation.y=t*.012;dust.rotation.x=Math.sin(t*.08)*.025;
+    camera.position.x+=(px-camera.position.x)*.018;camera.position.y+=(2.2-py-camera.position.y)*.018;camera.lookAt(0,0,0);
+    grid.position.z=-2+(t%40)*.018;
+   }
+   renderer.render(scene,camera);
+  }
+  renderer.setAnimationLoop(draw);
+ }
+ if(document.readyState==='complete')startWorld();else window.addEventListener('load',startWorld,{once:true});
+})();
+</script>
