@@ -409,8 +409,7 @@ function frame(ms){
   const v=(img||vid)&&cols?view():null;
   if(state==='video')videoFrame(v);
   if(v&&state==='video'){}else if(v&&state!=='idle'){g.save();g.beginPath();g.rect(0,0,W,state==='done'?v.bottom:H);g.clip();if(state!=='crash'&&state!=='empty'){g.fillStyle='#07051a';g.fillRect(v.x,v.y,cols*v.s,rows*v.s)}picture(v);g.restore()}
-  else{g.fillStyle=theme==='Pure white'?'#111':'#fff';g.textAlign='center';g.font='bold 20px system-ui';g.fillText('Hi! We build photos from code.',W/2,H*.38);
-    g.font='15px system-ui';g.fillText('Tap ☰ Studio, then Choose photo',W/2,H*.38+30)}
+  else{ /* Keep the welcome canvas clean; robots remain visible and interactive. */ }
   g.textAlign='center';
   team().forEach(robot);
   const [text,at,i]=note, idle=(now%9<3&&state!=='build');
@@ -1165,7 +1164,16 @@ input[type=range]{accent-color:#78dfff}
 @media(prefers-reduced-motion:reduce){#archiveFallback *{animation:none!important}}
 </style>
 
-<style id="kodex-webgl-style">
+
+<style id="kodex-chromatic-style">
+#archiveFallback{background:radial-gradient(ellipse at 20% 35%,#ff4eaa55,transparent 33%),radial-gradient(ellipse at 78% 30%,#4fe6ff55,transparent 35%),radial-gradient(ellipse at 50% 80%,#8b62ff77,transparent 48%),linear-gradient(145deg,#090d25,#28204e 48%,#101735)!important}
+.archiveMist{background:radial-gradient(ellipse at 18% 55%,#ff69c95c,transparent 38%),radial-gradient(ellipse at 78% 38%,#53e9ff55,transparent 37%),radial-gradient(ellipse at 52% 80%,#7cffb244,transparent 40%)!important}
+.archivePortal{border-color:#a5faff!important;box-shadow:0 0 14px #70eaff,0 0 48px #ff65b788,0 0 100px #8b70ff88,inset 0 0 40px #7e74ff88!important}
+.archivePillars i:nth-child(1){filter:hue-rotate(35deg)}.archivePillars i:nth-child(2){filter:hue-rotate(115deg)}.archivePillars i:nth-child(3){filter:hue-rotate(225deg)}
+#worldHud .worldBrand span{display:none}
+#worldHud .worldStatus{opacity:.9}
+</style>
+\n<style id="kodex-webgl-style">
 /* Real-time 3D atmosphere. The existing 2D artwork canvas and every studio control stay untouched. */
 #world3d{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;pointer-events:none;opacity:.92;mix-blend-mode:screen}
 #worldFx{z-index:2;opacity:.42}
@@ -1305,6 +1313,39 @@ aside#side{z-index:6}
   const groundRing2=new THREE.Mesh(new THREE.TorusGeometry(7.1,.012,6,180),new THREE.MeshBasicMaterial({color:0x8a63ff,transparent:true,opacity:.27}));
   groundRing2.rotation.x=Math.PI/2;groundRing2.position.set(0,-2.72,-3);architecture.add(groundRing2);
 
+  /* KODEX_CHROMATIC_MOTION — layered aurora ribbons, animated chroma lights and weather. */
+  const chroma=new THREE.Group();architecture.add(chroma);
+  const auroraMats=[0xff4fa3,0x52e7ff,0x8e6bff,0x7cffb2,0xffc45e].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));
+  for(let band=0;band<5;band++){
+   const pts=[];
+   for(let k=0;k<=48;k++){
+    const x=-10+k*.42;
+    const y=1.4+band*.33+Math.sin(k*.22+band*1.2)*(.65+band*.05)+Math.cos(k*.1+band)*.28;
+    pts.push(new THREE.Vector3(x,y,-8-band*.36));
+   }
+   const curve=new THREE.CatmullRomCurve3(pts);
+   const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.025+band*.006,5,false),auroraMats[band]);
+   chroma.add(ribbon);
+  }
+  const orbitals=[];
+  for(let i=0;i<3;i++){
+   const orbital=new THREE.Mesh(new THREE.TorusKnotGeometry(1.25+i*.38,.012+i*.003,160,8,2+i,3),new THREE.MeshBasicMaterial({color:[0xff69c9,0x6fffe1,0xffc66d][i],transparent:true,opacity:.56,blending:THREE.AdditiveBlending}));
+   orbital.position.set(-3.7,.25-i*.5,-3.2-i*.65);orbital.rotation.set(.8+i*.3,.3,-.5+i*.5);chroma.add(orbital);orbitals.push(orbital);
+  }
+  const weatherCount=mobile?110:360,weatherPositions=new Float32Array(weatherCount*3),weatherSpeeds=new Float32Array(weatherCount);
+  for(let i=0;i<weatherCount;i++){
+   weatherPositions[i*3]=(Math.random()-.5)*18;
+   weatherPositions[i*3+1]=(Math.random()-.5)*11;
+   weatherPositions[i*3+2]=-2-Math.random()*12;
+   weatherSpeeds[i]=.45+Math.random()*1.2;
+  }
+  const weatherGeo=new THREE.BufferGeometry();weatherGeo.setAttribute('position',new THREE.BufferAttribute(weatherPositions,3));
+  const weatherMat=new THREE.PointsMaterial({color:0xb9eaff,size:mobile?.045:.06,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false});
+  const weather=new THREE.Points(weatherGeo,weatherMat);architecture.add(weather);
+  const colorLights=[key,rim,pink];
+  const colorBase=[0.52,0.76,0.92];
+
+
   let px=0,py=0;
   if(!mobile)window.addEventListener('pointermove',e=>{px=(e.clientX/innerWidth-.5)*.65;py=(e.clientY/innerHeight-.5)*.35},{passive:true});
   function resize(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1:1.35));}
@@ -1319,6 +1360,14 @@ aside#side{z-index:6}
     core.rotation.y=t*.16;core.rotation.x=Math.sin(t*.22)*.12;
     portal.rotation.z=Math.sin(t*.11)*.035;ringOuter.rotation.z=t*.035;ringInner.rotation.z=-t*.055;gateHalo.rotation.z=t*.08;
     slabs.forEach(o=>{o.position.y=o.userData.baseY+Math.sin(t*.62+o.userData.phase)*.11});
+    orbitals.forEach((o,i)=>{o.rotation.x+=.0018*(i+1);o.rotation.y+=.003*(i+1);o.rotation.z=Math.sin(t*.22+i)*.35});
+    chroma.rotation.y=Math.sin(t*.12)*.08;chroma.position.y=Math.sin(t*.3)*.16;
+    auroraMats.forEach((m,i)=>{m.color.setHSL((t*.035+i*.19)%1,.88,.62);m.opacity=.14+(.12*(.5+.5*Math.sin(t*.8+i)))});
+    colorLights.forEach((l,i)=>{l.color.setHSL((t*.045+colorBase[i])%1,.9,.62);l.intensity=1.5+.8*(.5+.5*Math.sin(t*1.1+i*2))});
+    const wp=weather.geometry.attributes.position.array;
+    for(let i=0;i<weatherCount;i++){wp[i*3+1]-=weatherSpeeds[i]*.018;if(wp[i*3+1]<-5.5){wp[i*3+1]=5.5;wp[i*3]=(Math.random()-.5)*18}}
+    weather.geometry.attributes.position.needsUpdate=true;weather.rotation.y=Math.sin(t*.08)*.08;
+
     haloA.rotation.z=t*.18;haloB.rotation.y=-t*.14;
     crystals.forEach((o,i)=>{o.rotation.x+=.0025*(i+1);o.rotation.y+=.003*(i+1);if(o.userData.phase!==undefined)o.position.y=Math.sin(t*o.userData.speed+o.userData.phase)*1.8});
     dust.rotation.y=t*.012;dust.rotation.x=Math.sin(t*.08)*.025;
