@@ -625,12 +625,57 @@ $('puzzle').onclick=()=>{if(!ready())return;const box=$('pz');box.innerHTML='';l
 $('gclose').onclick=()=>$('game').hidden=true;
 
 // ---- project, language, lite ----
-$('keep').onclick=()=>{if(!img){toast('Choose a photo first 📷');return}const k=Math.min(1,900/img.height),c=mk(img.width*k|0,img.height*k|0);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  try{localStorage.setItem('kodex',JSON.stringify({img:c.toDataURL('image/jpeg',.85),style,theme,names,hats,COL,v:['word','cols','size','mark'].map(i=>$(i).value)}));toast('Project saved on this device')}catch(e){toast('This browser blocked saving')}};
-$('open').onclick=()=>{let d;try{d=JSON.parse(localStorage.getItem('kodex'))}catch(e){}if(!d){toast('No saved project yet');return}
-  ['word','cols','size','mark'].forEach((i,k)=>$(i).value=d.v[k]);style=d.style;setTheme(d.theme);d.names.forEach((n,i)=>names[i]=n);d.hats.forEach((h,i)=>hats[i]=h);d.COL.forEach((c,i)=>COL[i]=c);
-  [...document.querySelectorAll('.ag')].forEach((r,i)=>{r.children[1].value=COL[i];r.children[2].value=names[i];r.children[3].value=hats[i]});
-  const i=new Image();i.onload=()=>{img=i;build()};i.src=d.img};
+// Project persistence: IndexedDB first (larger storage), localStorage fallback.
+const projectDB=()=>new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return}
+  const req=indexedDB.open('KODEXProjects',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('projects'))req.result.createObjectStore('projects')};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error('Could not open project storage'));
+});
+async function putProject(data){
+  const db=await projectDB();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('projects','readwrite');
+    tx.objectStore('projects').put(data,'latest');
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Project save failed'));tx.onabort=()=>reject(tx.error||new Error('Project save aborted'));
+  });
+  db.close();
+}
+async function getProject(){
+  const db=await projectDB();
+  const data=await new Promise((resolve,reject)=>{
+    const tx=db.transaction('projects','readonly'),req=tx.objectStore('projects').get('latest');
+    req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||new Error('Project read failed'));
+  });
+  db.close();return data;
+}
+function projectSnapshot(){
+  if(!img)throw new Error('Choose a photo first');
+  const k=Math.min(1,900/img.height),c=mk(Math.max(1,img.width*k|0),Math.max(1,img.height*k|0));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return {img:c.toDataURL('image/jpeg',.82),style,theme,names:[...names],hats:[...hats],COL:[...COL],v:['word','cols','size','mark'].map(i=>$(i).value),version:2,savedAt:Date.now()};
+}
+$('keep').onclick=async()=>{
+  try{
+    const data=projectSnapshot();
+    try{await putProject(data);toast('Project saved on this device ✓')}
+    catch(dbError){localStorage.setItem('kodex',JSON.stringify(data));toast('Project saved (basic storage fallback)')}
+  }catch(e){toast(e&&e.message==='Choose a photo first'?'Choose a photo first 📷':'Could not save: device storage is full or blocked')}
+};
+$('open').onclick=async()=>{
+  let d=null;
+  try{d=await getProject()}catch(e){}
+  if(!d){try{d=JSON.parse(localStorage.getItem('kodex'))}catch(e){}}
+  if(!d||!d.img){toast('No saved project yet');return}
+  if(Array.isArray(d.v))['word','cols','size','mark'].forEach((id,k)=>{if(d.v[k]!==undefined)$(id).value=d.v[k]});
+  if(d.style)style=d.style;if(d.theme)setTheme(d.theme);
+  if(Array.isArray(d.names))d.names.forEach((n,i)=>{if(i<names.length)names[i]=n});
+  if(Array.isArray(d.hats))d.hats.forEach((h,i)=>{if(i<hats.length)hats[i]=h});
+  if(Array.isArray(d.COL))d.COL.forEach((c,i)=>{if(i<COL.length)COL[i]=c});
+  [...document.querySelectorAll('.ag')].forEach((r,i)=>{if(COL[i])r.children[1].value=COL[i];if(names[i])r.children[2].value=names[i];if(hats[i]!==undefined)r.children[3].value=hats[i]});
+  const i=new Image();i.onload=()=>{img=i;build()};i.onerror=()=>toast('Saved image could not be opened');i.src=d.img
+};
 const BN={'📷 Choose photo':'📷 ছবি বেছে নাও','🎨 Themes':'🎨 থিম','🎵 Music':'🎵 গান','🤖 Agents':'🤖 রোবট','🔨 Build settings':'🔨 বিল্ড সেটিং','🖌 Restyle':'🖌 নতুন স্টাইল','✨ Touch magic':'✨ ছোঁয়ার জাদু','💾 Watermark':'💾 ওয়াটারমার্ক','🕵 Secret message':'🕵 গোপন বার্তা','🎓 Fun and learn':'🎓 মজা ও শেখা','🗂 My project':'🗂 আমার প্রজেক্ট','⚙ Language and speed':'⚙ ভাষা ও গতি','📖 Guide':'📖 গাইড','💻 Get the code':'💻 কোড নাও','💌 Card and poster':'💌 কার্ড ও পোস্টার','↔ Before / after':'↔ আগে / পরে','🎬 Video and camera':'🎬 ভিডিও ও ক্যামেরা','💾 Save':'💾 সেভ','📤 Share':'📤 শেয়ার','🔍 Fit':'🔍 পুরো দেখো',
 '1. Choose a photo. 2. Watch the printer. 3. Pinch to zoom and see the code. 4. Use Studio to restyle, save or share.':'১. ছবি বেছে নাও। ২. প্রিন্টার দেখো। ৩. দুই আঙুলে জুম করে কোড দেখো। ৪. Studio থেকে স্টাইল, সেভ বা শেয়ার করো।'};
 $('lang').onclick=()=>{bn=!bn;$('lang').textContent=bn?'English':'বাংলা';
