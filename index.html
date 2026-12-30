@@ -33,8 +33,11 @@ input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <canvas id="c"></canvas>
+<div id="worldFx" aria-hidden="true"></div>
+<div id="worldHud" aria-hidden="true"><div class="worldBrand">KODEX<span>CREATIVE ENGINE</span></div><div class="worldStatus"><i></i> IMMERSIVE STUDIO</div></div>
 <button id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
 <aside id="side">
+  <div class="sideBrand"><strong>KODEX</strong><span>CREATIVE CONTROL DECK</span></div>
   <label class="btn" for="file" style="display:block;text-align:center;background:#ff5fa2">📷 Choose photo</label>
   <input id="file" type="file" accept="image/*">
   <h3>🎨 Themes</h3><div class="row" id="themes"></div>
@@ -1074,3 +1077,58 @@ cv.addEventListener('pointerdown',e=>{if(!tapping||state!=='done')return;if(!las
 #menu i{display:block;width:28px;height:4px;border-radius:3px;background:linear-gradient(100deg,#8a7bff 30%,#fff 50%,#ff5fa2 70%);background-size:300% 100%;animation:glint 2s linear infinite;box-shadow:0 0 6px #b9a8ff}
 #menu i:nth-child(2){animation-delay:.25s}#menu i:nth-child(3){animation-delay:.5s}
 @keyframes glint{0%{background-position:100% 0;filter:brightness(1)}50%{filter:brightness(1.8) drop-shadow(0 0 6px #fff)}100%{background-position:-50% 0;filter:brightness(1)}}</style>
+<style>
+/* KODEX visual refresh — presentation layer only; existing tools and render loops remain intact. */
+:root{color-scheme:dark;--kodex-ink:#050817;--kodex-cyan:#75f4ff;--kodex-violet:#8c7bff;--kodex-pink:#ff5da8}
+html,body{background:radial-gradient(ellipse at 50% 42%,#18245a 0%,#090d25 52%,#03050f 100%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+#worldFx{position:fixed;inset:-12%;z-index:1;pointer-events:none;overflow:hidden;opacity:.9;background:radial-gradient(ellipse at 50% 48%,transparent 25%,#05081733 68%,#02040dcc 100%)}
+#worldFx:before,#worldFx:after{content:"";position:absolute;left:50%;top:48%;width:min(78vw,900px);height:min(78vw,900px);border:1px solid #8c7bff26;border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-18deg);box-shadow:0 0 70px #4d55ff12,inset 0 0 55px #4d55ff0c;animation:kodexOrbit 32s linear infinite}
+#worldFx:after{width:min(58vw,680px);height:min(58vw,680px);border-color:#75f4ff24;transform:translate(-50%,-50%) rotateX(68deg) rotateZ(35deg);animation-duration:43s;animation-direction:reverse}
+@keyframes kodexOrbit{to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(342deg)}}
+#worldHud{position:fixed;z-index:2;top:15px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 18px #000}
+.worldBrand{font-size:18px;letter-spacing:.28em;font-weight:850;color:#f5f8ff}.worldBrand span{display:block;margin-top:2px;font-size:8px;letter-spacing:.34em;font-weight:650;color:#9ba9d6;text-align:center}
+.worldStatus{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #9ba9d633;border-radius:30px;background:#0710279c;color:#b9c8ee;font-size:8px;letter-spacing:.16em;backdrop-filter:blur(16px)}
+.worldStatus i{width:6px;height:6px;border-radius:50%;background:#6fffd0;box-shadow:0 0 10px #6fffd0;animation:kodexPulse 2s ease-in-out infinite}
+@keyframes kodexPulse{50%{opacity:.45;box-shadow:0 0 3px #6fffd0}}
+#menu{top:14px;left:15px;z-index:4;border:1px solid #a6b7ff35!important;border-radius:13px!important;background:#08122caa!important;backdrop-filter:blur(18px)!important}
+#fopen{top:62px!important;z-index:3!important;border:1px solid #ffffff45!important;border-radius:30px!important;background:linear-gradient(110deg,#273d83dd,#6747a9dd 55%,#a13c87dd)!important;box-shadow:0 8px 34px #614dff35, inset 0 1px #ffffff55!important;letter-spacing:.02em}
+aside#side{z-index:5;width:min(340px,88vw);padding:74px 16px 30px;background:linear-gradient(165deg,#0b1532f5,#090d20f7 72%,#10112bf5)!important;border-right:1px solid #9baaff2b!important;box-shadow:24px 0 70px #0008;backdrop-filter:blur(28px) saturate(1.45)!important}
+.sideBrand{position:absolute;top:17px;left:18px;display:flex;flex-direction:column;gap:3px}
+.sideBrand strong{font-size:17px;letter-spacing:.3em;color:#f5f7ff}.sideBrand span{font-size:8px;letter-spacing:.17em;color:#7f91c4}
+aside h3{color:#83eaff!important;font-size:11px!important;letter-spacing:.11em;text-transform:uppercase}
+aside details{border:1px solid #9baaff20!important;border-radius:14px!important;background:linear-gradient(145deg,#17264a88,#0b1229aa)!important;box-shadow:inset 0 1px #ffffff0a;transition:border-color .2s,transform .2s}
+aside details[open]{border-color:#78dfff55!important}
+aside summary{padding:13px 12px!important;color:#e7edff;font-size:12px;letter-spacing:.01em}
+aside details>.in{padding:0 12px 14px!important}
+button,.btn{border:1px solid #b7c6ff30!important;border-radius:11px!important;background:linear-gradient(145deg,#293b70c9,#171e43e8)!important;color:#f5f7ff!important;box-shadow:inset 0 1px #ffffff20,0 5px 16px #0002!important;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+button:hover,.btn:hover{transform:translateY(-1px);border-color:#83eaff88!important;filter:brightness(1.12)}
+button.on,.on{background:linear-gradient(115deg,#4266b9,#7652b9)!important;border-color:#9deaff88!important;box-shadow:0 0 18px #648bff35,inset 0 1px #ffffff38!important}
+input[type=text],textarea,select{background:#050b1dcc!important;border:1px solid #8ea5e83b!important;border-radius:10px!important;color:#eaf3ff!important}
+input[type=text]:focus,textarea:focus,select:focus{outline:1px solid #75eaff!important;border-color:#75eaff!important}
+input[type=range]{accent-color:#78dfff}
+#dock,#vdock,#fbar{z-index:4}
+#dock button,#vdock button,#fbar button{background:linear-gradient(145deg,#182c59eF,#34245eeF)!important;border-color:#9bdcff45!important;backdrop-filter:blur(16px)}
+#toast{z-index:9;background:#eaf7ff!important;color:#10182e!important;box-shadow:0 10px 35px #0006}
+#player{z-index:3}
+#fx{z-index:6}
+#st{background:radial-gradient(ellipse at 50% 20%,#17265b,#050713 70%)!important}
+#st .strip{background:#070d20d9;border-top:1px solid #9baaff20}
+#st .strip button{border-radius:9px!important}
+#modal,#game{backdrop-filter:blur(16px)}
+#modal img{box-shadow:0 20px 80px #0009;border:1px solid #ffffff35}
+#pz canvas{border-radius:8px}
+@media(max-width:600px){
+  #worldHud{top:17px;gap:8px}
+  .worldBrand{font-size:15px;letter-spacing:.2em}
+  .worldBrand span{font-size:7px;letter-spacing:.22em}
+  .worldStatus{display:none}
+  #menu{top:12px;left:10px}
+  #fopen{top:58px!important;font-size:12px!important;padding:8px 12px!important}
+  aside#side{width:min(350px,92vw);padding-top:70px}
+  #worldFx:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #worldFx:before,#worldFx:after,.worldStatus i{animation:none!important}
+  button,.btn,aside details{transition:none!important}
+}
+</style>
