@@ -144,6 +144,8 @@ body:before{content:"KODEX";position:fixed;z-index:5;top:calc(env(safe-area-inse
 const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
 const COL=['#ff8fb1','#63e6ff','#ffd35a','#8dff9e','#c5a3ff','#ffab6b'];
 const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'], use=[1,1,1,1,1,1];
+// Share the live legacy agent state with the Three.js renderer; keep both renderers in sync.
+window.bots=bots; window.use=use;
 const CODE='const bot=new Robot();art.push(code);if(love)build();=>{}';
 const U=8, T=8; // cache pixels per letter, letters per tile
 let W,H,img,cells,cols,rows,art,old,tiles=[],state='idle',t0=0,now=0,anim='Printer',style='Original',sweep=-9;
@@ -1825,7 +1827,8 @@ aside#side{z-index:6}
   bots.forEach((bot,i)=>{
    const data=window.bots&&window.bots[i],enabled=!window.use||window.use[i]!==0;bot.visible=enabled;if(!enabled)return;
    const x=data&&Number.isFinite(data.x)?data.x/innerWidth:(i+.5)/6;
-   bot.position.x=(x-.5)*viewW;bot.position.y=-viewH*.385;
+   bot.position.x=(x-.5)*viewW;
+   bot.position.y=data&&Number.isFinite(data.y)?(.5-data.y/innerHeight)*viewH:-viewH*.385;
    const moving=data?Math.min(1,Math.abs(data.vx||0)*.018):0,phase=t*2.05+bot.userData.phase;
    const gait=Math.sin(phase)*moving, idle=Math.sin(t*.72+bot.userData.phase);
    // Soft weight shift and spring-damped head/torso/joint response.
