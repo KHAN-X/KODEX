@@ -1739,14 +1739,14 @@ canvas#c{z-index:4!important}
  const colors=[0x63ddff,0xff83bd,0xffc56d,0x78edb0,0xb99aff,0xffa16d];
  const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'];
  function makeBot(i){
-  const variant=i%3,root=new T.Group(),rig=new T.Group();root.add(rig);
+  const variant=0,root=new T.Group(),rig=new T.Group();root.add(rig);
   const accent=mat(colors[i],.55,.2,colors[i]), light=new T.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:2.4,metalness:.18,roughness:.25});
-  const hoodie=new T.MeshStandardMaterial({color:0x777b8a,metalness:.12,roughness:.78});
-  const blackCloth=new T.MeshStandardMaterial({color:0x101522,metalness:.28,roughness:.52});
+  const hoodie=new T.MeshStandardMaterial({color:0x10151f,metalness:.82,roughness:.29});
+  const blackCloth=new T.MeshStandardMaterial({color:0x080d16,metalness:.76,roughness:.32});
   const soft=new T.MeshPhysicalMaterial({color:0xbdf6ed,metalness:0,roughness:.82,clearcoat:.12,clearcoatRoughness:.65});
   const visor=new T.MeshPhysicalMaterial({color:0x090d18,metalness:.38,roughness:.2,clearcoat:1,clearcoatRoughness:.12});
   const pink=new T.MeshStandardMaterial({color:0xffa1bd,emissive:0xff6d9c,emissiveIntensity:3.1,roughness:.2});
-  const white=new T.MeshStandardMaterial({color:0xe6edf5,metalness:.16,roughness:.4});
+  const white=new T.MeshStandardMaterial({color:0x101722,metalness:.86,roughness:.24});
   const joints={};
   let head; // shared reference for both robot silhouettes and the animation rig
   const makeHeart=(parent)=>{
@@ -1811,14 +1811,26 @@ canvas#c{z-index:4!important}
   }
   // Shared planted legs and sneaker-like feet keep the characters grounded.
   for(const side of [-1,1]){
-   const hip=new T.Group();hip.position.set(side*.19,.22,0);rig.add(hip);sphere(hip,variant===1?soft:blackCloth,0,0,0,.15,.16,.15);
+   const hip=new T.Group();hip.position.set(side*.19,.22,0);hip.rotation.x=-1.15;rig.add(hip);sphere(hip,blackCloth,0,0,0,.15,.16,.15);
    const thigh=link(hip,variant===1?soft:(variant===0?blackCloth:blackCloth),.4,.13);thigh.position.y=-.2;
-   const knee=new T.Group();knee.position.y=-.4;thigh.add(knee);sphere(knee,joint,0,0,.05,.1,.1,.1);
+   const knee=new T.Group();knee.position.y=-.4;knee.rotation.x=1.55;thigh.add(knee);sphere(knee,joint,0,0,.05,.1,.1,.1);
    const shin=link(knee,variant===1?soft:blackCloth,.36,.105);shin.position.y=-.18;
    const ankle=new T.Group();ankle.position.y=-.36;shin.add(ankle);
    capsule(ankle,white,0,-.04,.1,.16,.1,.24);
    joints[side<0?'ll':'rl']=hip;joints[side<0?'lk':'rk']=knee;
   }
+  // Individual futuristic command pod: padded seat, backrest and illuminated hover-ring.
+  const pod=new T.Group();rig.add(pod);
+  const podShell=new T.MeshStandardMaterial({color:0x080d18,metalness:.9,roughness:.22});
+  const podPad=new T.MeshPhysicalMaterial({color:0x151d2a,metalness:.48,roughness:.34,clearcoat:.7});
+  const podGlow=new T.MeshStandardMaterial({color:0x72eaff,emissive:0x39cfff,emissiveIntensity:2.2,metalness:.35,roughness:.2});
+  const seat=new T.Mesh(new T.BoxGeometry(.88,.16,.58),podPad);seat.position.set(0,.48,-.18);pod.add(seat);
+  const back=new T.Mesh(new T.BoxGeometry(.78,.82,.16),podShell);back.position.set(0,.91,-.43);back.rotation.x=-.12;pod.add(back);
+  const backPad=new T.Mesh(new T.BoxGeometry(.62,.62,.045),podPad);backPad.position.set(0,.94,-.335);backPad.rotation.x=-.12;pod.add(backPad);
+  for(const side of [-1,1]){const armrest=new T.Mesh(new T.BoxGeometry(.13,.12,.48),podShell);armrest.position.set(side*.48,.72,-.08);pod.add(armrest);const rail=new T.Mesh(new T.BoxGeometry(.025,.035,.38),podGlow);rail.position.set(side*.48,.79,-.08);pod.add(rail)}
+  const pedestal=new T.Mesh(new T.CylinderGeometry(.25,.34,.22,32),podShell);pedestal.position.set(0,.25,-.12);pod.add(pedestal);
+  const ring=new T.Mesh(new T.TorusGeometry(.48,.035,10,48),podGlow);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,-.12);pod.add(ring);
+  const footGlow=new T.Mesh(new T.CylinderGeometry(.34,.42,.035,32),podGlow);footGlow.position.set(0,.08,-.12);pod.add(footGlow);
   const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#7deaff';ctx.shadowBlur=14;ctx.fillText((window.names&&window.names[i])||names[i],128,43);
   const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(label),transparent:true,depthWrite:false}));sprite.scale.set(.8,.2,1);sprite.position.set(0,-.1,.08);root.add(sprite);
   root.userData={...joints,head,rig,light,accent,phase:i*1.07,variant};root.scale.setScalar(innerWidth<600?.43:.58);scene.add(root);return root;
@@ -1836,11 +1848,11 @@ canvas#c{z-index:4!important}
    const x=data&&Number.isFinite(data.x)?data.x/innerWidth:(i+.5)/6;
    bot.position.x=(x-.5)*viewW;
    bot.position.y=data&&Number.isFinite(data.y)?(.5-data.y/innerHeight)*viewH:-viewH*.385;
-   const moving=data?Math.min(1,Math.abs(data.vx||0)*.018):0,phase=t*2.05+bot.userData.phase;
+   const moving=0,phase=t*2.05+bot.userData.phase;
    const gait=Math.sin(phase)*moving, idle=Math.sin(t*.72+bot.userData.phase);
    // Soft weight shift and spring-damped head/torso/joint response.
    damp(bot.userData.rig.rotation,'z',Math.sin(phase*.5)*.045+idle*.018,dt,12,6);
-   damp(bot.userData.head.rotation,'y',Math.sin(t*.63+bot.userData.phase)*.22,dt,10,5);
+   damp(bot.userData.head.rotation,'y',Math.sin(t*.63+bot.userData.phase)*.055,dt,10,5);
    damp(bot.userData.head.rotation,'z',Math.sin(t*.9+bot.userData.phase)*.035,dt,12,6);
    damp(bot.userData.lu.rotation,'z',-.12+Math.sin(t*.8+bot.userData.phase)*.10,dt);
    damp(bot.userData.ru.rotation,'z',.12+Math.sin(t*.75+bot.userData.phase+1)*.10,dt);
@@ -1851,7 +1863,7 @@ canvas#c{z-index:4!important}
    damp(bot.userData.lw.rotation,'z',Math.sin(t*.8+i)*.08,dt);damp(bot.userData.rw.rotation,'z',Math.cos(t*.75+i)*.08,dt);
    damp(bot.userData.ll.rotation,'x',gait*.58+Math.sin(phase)*.025,dt);damp(bot.userData.rl.rotation,'x',-gait*.58-Math.sin(phase)*.025,dt);
    damp(bot.userData.lk.rotation,'x',Math.max(0,-gait)*.55,dt);damp(bot.userData.rk.rotation,'x',Math.max(0,gait)*.55,dt);
-   bot.userData.rig.position.y=Math.sin(t*1.7+bot.userData.phase)*.018+Math.abs(gait)*.025;
+   bot.userData.rig.position.y=.06;
    const pulse=2.65+.5*(.5+.5*Math.sin(t*1.45+i));bot.userData.light.emissiveIntensity=pulse;bot.userData.accent.emissiveIntensity=pulse*.55;
   });
   renderer.render(scene,camera);
