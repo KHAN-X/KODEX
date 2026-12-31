@@ -30,6 +30,12 @@ button,.btn{border:1px solid #fff3;box-shadow:inset 0 1px 8px #fff3}.on,#menu{ba
 #pz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(88vw,50vh)}#pz canvas{width:100%}#pz .sel{outline:3px solid #ffd35a}
 input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex:none}select{background:#1d1650;color:#fff;border-radius:6px}
 #menu{animation:pulse 2s infinite}@keyframes pulse{50%{box-shadow:0 0 18px #ff5fa2}}
+/* Stable section disclosure and light 3D background layer */
+details:not([open])>.in{display:none!important}
+details[open]>.in{display:flex!important}
+#kodex3dLab{opacity:.10!important;mix-blend-mode:normal!important;z-index:0}
+@media(max-width:760px){#kodex3dLab{opacity:.07!important}}
+#kodex3dCanvas{pointer-events:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -690,17 +696,20 @@ $('lang').onclick=()=>{bn=!bn;$('lang').textContent=bn?'English':'বাংল�
   document.querySelectorAll('summary,#side label,#dock button,#guide').forEach(e=>{e.dataset.en=e.dataset.en||e.textContent;e.textContent=bn?BN[e.dataset.en]||e.dataset.en:e.dataset.en})};
 $('lite').onclick=()=>{lite=!lite;$('lite').textContent='🪶 Lite mode: '+(lite?'on':'off');$('lite').className=lite?'on':'';$('cols').value=lite?80:120;$('cols').onchange()};
 
-// ---- sidebar: every section folds under a title ----
+// ---- sidebar: accessible, genuinely collapsible sections ----
 (()=>{
-  const side=$('side'), map={'Themes':'🎨 Themes','Secret':'🕵 Secret message','Fun':'🎓 Fun and learn','project':'🗂 My project','Language':'⚙ Language and speed','Printer':'⚙ Language and speed','Guide':'📖 Guide','Music':'🎵 Music','own link':'🎵 Music','Build agents':'🤖 Agents','Build animation':'🔨 Build settings','from your text':'🔨 Build settings','Letter':'🔨 Build settings','Restyle':'🖌 Restyle','Touch':'✨ Touch magic','Watermark':'💾 Watermark','Get the code':'💻 Get the code','Card':'💌 Card and poster','Before':'↔ Before / after','Video':'🎬 Video and camera'};
-  const groups={};let box=null;
-  for(const el of [...side.children].slice(2)){
-    if(el.tagName==='H3'){const key=Object.keys(map).find(k=>el.textContent.includes(k)),name=map[key];
-      if(!groups[name]){const d=document.createElement('details');d.innerHTML=`<summary>${name}</summary><div class="in"></div>`;side.append(d);groups[name]=d.lastChild;box=groups[name]}
-      else{box=groups[name];box.append(el);continue}
-      el.remove();continue}
-    box.append(el);
-  }
+ const side=$('side');
+ const nodes=[...side.children].slice(2);
+ let current=null;
+ for(const el of nodes){
+  if(el.tagName==='H3'){
+   const d=document.createElement('details');
+   const summary=document.createElement('summary');
+   summary.textContent=el.textContent;
+   const content=document.createElement('div');content.className='in';
+   d.append(summary,content);side.append(d);current=content;el.remove();
+  }else if(current){current.append(el)}
+ }
 })();
 </script>
 <script>
@@ -1480,7 +1489,7 @@ aside#side{z-index:6}
   return rig;
  }
  function build(id){
-  if(world)scene.remove(world);world=group();scene.add(world);stars(world,mobile?180:480,22);
+  if(world)scene.remove(world);world=group();scene.add(world);stars(world,mobile?72:320,22);
   const lights=[new THREE.PointLight('#72eaff',2.8,18),new THREE.PointLight('#ff6fc8',2.1,16),new THREE.PointLight('#a48bff',2.4,18)];lights[0].position.set(-4,4,4);lights[1].position.set(4,-1,2);lights[2].position.set(0,5,-5);lights.forEach(l=>world.add(l));
   if(id==='planet'){
    const p=group();world.add(p);add(p,new THREE.SphereGeometry(1.55,48,32),new THREE.MeshStandardMaterial({color:'#2e8ac5',roughness:.8,metalness:.12,emissive:'#102e66',emissiveIntensity:.45}));
@@ -1532,13 +1541,13 @@ aside#side{z-index:6}
   return world;
  }
  function init(){if(!window.THREE){$('k3dStatus').textContent='LOADING 3D ENGINE…';const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=()=>{if(!renderer){init();if(running){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(animate)}}};sc.onerror=()=>{$('k3dStatus').textContent='3D ENGINE BLOCKED — RELOAD TO RETRY';$('k3dError').hidden=false};document.head.appendChild(sc);return}
-  try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1:1.35));renderer.setClearColor(0x050817,0);scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090d20,.025);camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,0,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x16112d,1.7));const a=new THREE.PointLight(0x78eaff,2.2,30);a.position.set(-5,5,7);scene.add(a);const b=new THREE.PointLight(0xff6fc8,2,30);b.position.set(5,-3,4);scene.add(b);build(active);resize();$('k3dStatus').textContent='LIVE 3D · WEBGL'}catch(e){$('k3dStatus').textContent='3D RENDER ERROR';$('k3dError').hidden=false;$('k3dError').textContent='3D could not start: '+(e&&e.message?e.message:'WebGL unavailable')+'. Try reloading or another browser.';console.error('KODEX 3D Lab:',e)}
+  try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?.75:1.1));renderer.setClearColor(0x050817,0);scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090d20,.025);camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,0,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x16112d,1.7));const a=new THREE.PointLight(0x78eaff,2.2,30);a.position.set(-5,5,7);scene.add(a);const b=new THREE.PointLight(0xff6fc8,2,30);b.position.set(5,-3,4);scene.add(b);build(active);resize();$('k3dStatus').textContent='LIVE 3D · WEBGL'}catch(e){$('k3dStatus').textContent='3D RENDER ERROR';$('k3dError').hidden=false;$('k3dError').textContent='3D could not start: '+(e&&e.message?e.message:'WebGL unavailable')+'. Try reloading or another browser.';console.error('KODEX 3D Lab:',e)}
  }
  function resize(){if(!renderer)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
  function animate(ms){
   if(!running||!renderer)return;
   raf=requestAnimationFrame(animate);
-  if(ms-last<(mobile?42:24))return;
+  if(ms-last<(mobile?64:33))return;
   last=ms;
   const t=ms*.001;
   if(!reduce&&world){
@@ -1614,22 +1623,25 @@ aside#side{z-index:6}
  if(!wrap||!normal||!window.KODEX3DTheme)return;
  const original=typeof setTheme==='function'?setTheme:(window.setTheme||(()=>{}));
  const names=new Set(defs.map(d=>d[0]));
- const wrapped=function(n){if(!names.has(n))window.KODEX3DTheme.deactivate();original(n)};
- window.setTheme=wrapped;
- try{setTheme=wrapped}catch(e){}
+ // Normal theme buttons always deactivate the 3D layer without replacing the original theme handler.
+ [...normal.querySelectorAll('button')].forEach(b=>b.addEventListener('click',()=>{
+  window.KODEX3DTheme.deactivate();
+  [...wrap.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
+  try{localStorage.setItem('kodex-theme',b.textContent)}catch(e){}
+ }));
  defs.forEach(([label,id,palette])=>{
   if(typeof THEMES!=='undefined')THEMES[label]=palette;
   const b=document.createElement('button');b.type='button';b.textContent='✧ '+label;b.dataset.kodex3dTheme=id;
   b.style.cssText='border:1px solid #79eaff55;background:linear-gradient(120deg,#142d50,#35245e)!important;color:#eafaff;border-radius:12px;padding:8px 11px;margin:3px;font-size:11px';
   b.addEventListener('click',()=>{
    if(typeof THEMES!=='undefined')THEMES[label]=palette;
-   wrapped(label);window.KODEX3DTheme.activate(id);
+   original(label);window.KODEX3DTheme.activate(id);
    [...wrap.querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));
    [...normal.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
    try{localStorage.setItem('kodex-theme',label)}catch(e){}
   });
   wrap.appendChild(b);
  });
- try{const saved=localStorage.getItem('kodex-theme');const d=defs.find(x=>x[0]===saved);if(d){THEMES[d[0]]=d[2];wrapped(d[0]);window.KODEX3DTheme.activate(d[1]);const b=wrap.querySelector('[data-kodex3d-theme="'+d[1]+'"]');if(b)b.classList.add('on')}}catch(e){}
+ try{const saved=localStorage.getItem('kodex-theme');const d=defs.find(x=>x[0]===saved);if(d){THEMES[d[0]]=d[2];original(d[0]);window.KODEX3DTheme.activate(d[1]);const b=wrap.querySelector('[data-kodex3d-theme="'+d[1]+'"]');if(b)b.classList.add('on')}}catch(e){}
 })();
 </script>
