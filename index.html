@@ -1721,7 +1721,7 @@ aside#side{z-index:6}
  const gold=new T.MeshStandardMaterial({color:0xffc66d,metalness:.8,roughness:.18,emissive:0xff9c32,emissiveIntensity:2.2});
  const sphere=(p,m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(new T.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
  const capsule=(p,m,x,y,z,rx,ry,rz)=>sphere(p,m,x,y,z,rx,ry,rz);
- const link=(p,m,len,rad)=>{const g=new T.Group();p.add(g);const o=new T.Mesh(new T.CapsuleGeometry(rad,Math.max(.02,len-rad*2),4,10),m);o.rotation.z=Math.PI;g.add(o);o.position.y=-len/2;return g};
+ const link=(p,m,len,rad)=>{const g=new T.Group();p.add(g);const mid=Math.max(.02,len-2*rad);const o=new T.Mesh(new T.CylinderGeometry(rad,rad,mid,12,1),m);o.position.y=-len/2;o.rotation.z=Math.PI;g.add(o);sphere(g,m,0,-rad,0,rad,rad,rad);sphere(g,m,0,-(len-rad),0,rad,rad,rad);return g};
  const line=(p,pts,m=gold,r=.012)=>{const curve=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));const mesh=new T.Mesh(new T.TubeGeometry(curve,20,r,6,false),m);p.add(mesh);return mesh};
  const colors=[0x63ddff,0xff83bd,0xffc56d,0x78edb0,0xb99aff,0xffa16d];
  const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'];
