@@ -36,6 +36,19 @@ details[open]>.in{display:flex!important}
 #kodex3dLab{opacity:.10!important;mix-blend-mode:normal!important;z-index:0}
 @media(max-width:760px){#kodex3dLab{opacity:.07!important}}
 #kodex3dCanvas{pointer-events:none}
+/* Theme palette must affect the complete interface, not only the accent variable. */
+:root{--ac:#ff5fa2;--panel:#1d1650f5;--surface:#251b58;--ink:#fff;--muted:#c8c4e6}
+body{background:var(--surface)!important;color:var(--ink)!important}
+aside{background:var(--panel)!important;color:var(--ink)!important}
+h3,summary{color:var(--ac)!important}
+button,.btn{background:color-mix(in srgb,var(--ac) 22%,#20183f)!important;border-color:color-mix(in srgb,var(--ac) 55%,transparent)!important;color:var(--ink)!important}
+button.on,#menu{background:var(--ac)!important;color:#fff!important}
+#world3d{opacity:.12!important;z-index:0!important;pointer-events:none!important}
+#archiveFallback{opacity:.16!important;z-index:0!important;pointer-events:none!important}
+canvas#c{position:relative;z-index:1}
+#kodex3dLab{opacity:.08!important;z-index:0!important;mix-blend-mode:screen!important}
+#dock,#vdock,#player{z-index:3}
+@media(max-width:760px){#world3d{opacity:.06!important}#archiveFallback{opacity:.08!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1622,6 +1635,18 @@ aside#side{z-index:6}
  const wrap=document.getElementById('kodex3dThemeButtons'),normal=document.getElementById('themes');
  if(!wrap||!normal||!window.KODEX3DTheme)return;
  const original=typeof setTheme==='function'?setTheme:(window.setTheme||(()=>{}));
+ const paletteFor=n=>{
+  const p=typeof THEMES!=='undefined'?THEMES[n]:null;
+  if(!p)return;
+  const root=document.documentElement.style;
+  root.setProperty('--ac',p[2]);
+  root.setProperty('--panel',p[0]+'ee');
+  root.setProperty('--surface',p[0]);
+  root.setProperty('--ink','#fff');
+  root.setProperty('--muted',p[1]);
+  document.body.style.background=p[0];
+  document.querySelectorAll('button,.btn').forEach(x=>x.style.borderColor=p[2]+'88');
+ };
  const names=new Set(defs.map(d=>d[0]));
  // Normal theme buttons always deactivate the 3D layer without replacing the original theme handler.
  [...normal.querySelectorAll('button')].forEach(b=>b.addEventListener('click',()=>{
@@ -1635,13 +1660,13 @@ aside#side{z-index:6}
   b.style.cssText='border:1px solid #79eaff55;background:linear-gradient(120deg,#142d50,#35245e)!important;color:#eafaff;border-radius:12px;padding:8px 11px;margin:3px;font-size:11px';
   b.addEventListener('click',()=>{
    if(typeof THEMES!=='undefined')THEMES[label]=palette;
-   original(label);window.KODEX3DTheme.activate(id);
+   original(label);paletteFor(label);window.KODEX3DTheme.activate(id);
    [...wrap.querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));
    [...normal.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
    try{localStorage.setItem('kodex-theme',label)}catch(e){}
   });
   wrap.appendChild(b);
  });
- try{const saved=localStorage.getItem('kodex-theme');const d=defs.find(x=>x[0]===saved);if(d){THEMES[d[0]]=d[2];original(d[0]);window.KODEX3DTheme.activate(d[1]);const b=wrap.querySelector('[data-kodex3d-theme="'+d[1]+'"]');if(b)b.classList.add('on')}}catch(e){}
+ try{const saved=localStorage.getItem('kodex-theme');const d=defs.find(x=>x[0]===saved);if(d){THEMES[d[0]]=d[2];original(d[0]);paletteFor(d[0]);window.KODEX3DTheme.activate(d[1]);const b=wrap.querySelector('[data-kodex3d-theme="'+d[1]+'"]');if(b)b.classList.add('on')}}catch(e){}
 })();
 </script>
