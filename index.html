@@ -1793,7 +1793,7 @@ aside#side{z-index:6}
   root.userData={...joints,head,rig,light,accent,phase:i*1.07,vel:{},target:{}};root.scale.setScalar(innerWidth<600?.56:.76);scene.add(root);return root;
  }
  const bots=names.map((_,i)=>makeBot(i));
- const damp=(obj,key,target,dt,k=18,d=7)=>{const ud=obj.userData;ud.vel[key]=(ud.vel[key]||0)+(target-obj[key])*k*dt;ud.vel[key]*=Math.exp(-d*dt);obj[key]+=ud.vel[key]*dt};
+ const dampVelocity=new WeakMap();const damp=(obj,key,target,dt,k=18,d=7)=>{let vel=dampVelocity.get(obj);if(!vel){vel={};dampVelocity.set(obj,vel)}vel[key]=(vel[key]||0)+(target-obj[key])*k*dt;vel[key]*=Math.exp(-d*dt);obj[key]+=vel[key]*dt};
  let last=0,raf=0;
  function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.56:.76))}
  addEventListener('resize',resize);
