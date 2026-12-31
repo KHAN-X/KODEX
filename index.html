@@ -1711,6 +1711,11 @@ aside#side{z-index:6}
 <style id="kodex-humanoid-3d-style">
 #kodexHumanoid3D{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:4;pointer-events:none;overflow:hidden}
 #kodexHumanoid3D canvas{display:block;width:100%;height:100%;pointer-events:none}
+/* Keep robot speech bubbles and labels above the 3D character meshes. */
+#kodexHumanoid3D{z-index:3!important}
+canvas#c{z-index:4!important}
+#kodexHumanoid3D canvas{z-index:3!important}
+#menu,#side,#dock,#vdock,#toast,#modal,#game,#stoprec{z-index:8!important}
 </style>
 <script id="KODEX_HUMANOID_ROBOTS_3D">
 (()=> {
