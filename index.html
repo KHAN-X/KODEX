@@ -1405,6 +1405,41 @@ aside#side{z-index:6}
  function add(parent,geo,material,x=0,y=0,z=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m}
  function ring(parent,r,tube,color,rx=0,ry=0,rz=0){const m=add(parent,new THREE.TorusGeometry(r,tube,10,100),new THREE.MeshStandardMaterial({color,metalness:.7,roughness:.2,emissive:color,emissiveIntensity:.8}));m.rotation.set(rx,ry,rz);return m}
  function stars(parent,count=500,range=18){const p=new Float32Array(count*3),c=new Float32Array(count*3),palette=[new THREE.Color('#7deaff'),new THREE.Color('#c28cff'),new THREE.Color('#ff85c8'),new THREE.Color('#ffe18a')];for(let i=0;i<count;i++){p[i*3]=(Math.random()-.5)*range;p[i*3+1]=(Math.random()-.5)*range*.65;p[i*3+2]=-Math.random()*range;const q=palette[i%palette.length];c.set([q.r,q.g,q.b],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:mobile?.045:.065,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));parent.add(o);return o}
+
+ function buildGear(parent,r,teeth,color,speed){
+  const g=group();parent.add(g);
+  const metal=new THREE.MeshStandardMaterial({color,metalness:.82,roughness:.2,emissive:color,emissiveIntensity:.22});
+  add(g,new THREE.TorusGeometry(r*.78,.095,10,64),metal);
+  add(g,new THREE.CylinderGeometry(r*.48,r*.48,.16,32),metal);
+  const hub=add(g,new THREE.SphereGeometry(r*.22,20,14),new THREE.MeshPhysicalMaterial({color:'#d9f7ff',metalness:.85,roughness:.12,emissive:color,emissiveIntensity:.4}));
+  hub.scale.z=.55;
+  for(let i=0;i<teeth;i++){
+   const a=i*Math.PI*2/teeth;
+   const tooth=add(g,new THREE.BoxGeometry(r*.25,.2,.2),metal,Math.cos(a)*r*.91,Math.sin(a)*r*.91,0);
+   tooth.rotation.z=a;
+  }
+  for(let i=0;i<4;i++){
+   const spoke=add(g,new THREE.BoxGeometry(r*.1,r*.58,.1),metal,0,0,.08);
+   spoke.rotation.z=i*Math.PI/4;
+  }
+  g.userData.gearSpeed=speed;
+  return g;
+ }
+ function addClockwork(parent){
+  const rig=group();rig.position.set(-2.15,-1.45,-.7);rig.scale.setScalar(mobile?.72:1);parent.add(rig);
+  const a=buildGear(rig,.92,14,'#68eaff',.012);
+  const b=buildGear(rig,.68,12,'#ff83d0',-.016);b.position.set(1.45,0,.12);
+  const c=buildGear(rig,.48,10,'#b79aff',.021);c.position.set(.68,1.05,.2);
+  ring(rig,1.72,.018,'#fff0a6',0,0,0).position.z=-.16;
+  const rail=add(rig,new THREE.BoxGeometry(2.7,.075,.12),new THREE.MeshStandardMaterial({color:'#a9c6ef',metalness:.8,roughness:.2}),.55,-1.25,-.1);
+  const piston=group();piston.position.set(.6,-1.2,.12);rig.add(piston);
+  add(piston,new THREE.CylinderGeometry(.12,.12,.78,14),new THREE.MeshStandardMaterial({color:'#d4e7ff',metalness:.9,roughness:.15}),0,-.42,0);
+  const cap=add(piston,new THREE.SphereGeometry(.2,16,12),new THREE.MeshStandardMaterial({color:'#ff9bcb',metalness:.65,roughness:.2,emissive:'#ff5aa9',emissiveIntensity:.5}),0,-.84,0);
+  piston.userData.piston=true;
+  const arch=ring(rig,2.05,.025,'#6c8fff',Math.PI/2,.2,.3);arch.position.z=-.35;
+  rig.userData.spin=true;
+  return rig;
+ }
  function build(id){
   if(world)scene.remove(world);world=group();scene.add(world);stars(world,mobile?180:480,22);
   const lights=[new THREE.PointLight('#72eaff',2.8,18),new THREE.PointLight('#ff6fc8',2.1,16),new THREE.PointLight('#a48bff',2.4,18)];lights[0].position.set(-4,4,4);lights[1].position.set(4,-1,2);lights[2].position.set(0,5,-5);lights.forEach(l=>world.add(l));
@@ -1453,6 +1488,7 @@ aside#side{z-index:6}
    const p=group();world.add(p);const geo=new THREE.IcosahedronGeometry(1.7,3);const wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#70eaff',wireframe:true,transparent:true,opacity:.65}));wire.userData.basePositions=Array.from(geo.attributes.position.array);p.add(wire);const points=geo.attributes.position,count=points.count;const nodes=new THREE.Group();p.add(nodes);for(let i=0;i<count;i+=3){const n=add(nodes,new THREE.SphereGeometry(.035,8,6),basic(i%2?'#ff75c8':'#9affef'),points.getX(i),points.getY(i),points.getZ(i));n.userData.base=n.position.clone()}
    const outer=ring(p,2.35,.018,'#a77bff',1,.4,.3);outer.userData.spin=true;wire.userData.mesh=true;p.userData.wire=wire;p.userData.nodes=nodes;
   }
+  addClockwork(world);
   return world;
  }
  function init(){if(!window.THREE){$('k3dStatus').textContent='LOADING 3D ENGINE…';const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=()=>{if(!renderer){init();if(running){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(animate)}}};sc.onerror=()=>{$('k3dStatus').textContent='3D ENGINE BLOCKED — RELOAD TO RETRY';$('k3dError').hidden=false};document.head.appendChild(sc);return}
@@ -1470,6 +1506,8 @@ aside#side{z-index:6}
    world.rotation.x=rotX+Math.sin(t*.14)*.025;
    world.traverse(o=>{
     if(o.userData.spin){o.rotation.y+=.006;o.rotation.x+=.002}
+    if(o.userData.gearSpeed)o.rotation.z+=o.userData.gearSpeed;
+    if(o.userData.piston)o.position.y=-1.2+Math.sin(t*2.4)*.22;
     if(o.userData.pulse)o.scale.setScalar(1+.08*Math.sin(t*2));
     if(o.userData.float!==undefined){
      if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;
