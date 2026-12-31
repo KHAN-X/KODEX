@@ -49,8 +49,9 @@ canvas#c{position:relative;z-index:1}
 #kodex3dLab{opacity:.08!important;z-index:0!important;mix-blend-mode:screen!important}
 #dock,#vdock,#player{z-index:3}
 @media(max-width:760px){#world3d{opacity:.06!important}#archiveFallback{opacity:.08!important}}
-/* Layer contract: the original 2D canvas owns robot speech bubbles; transparent 3D characters sit beneath it. */
-#kodexHumanoid3D{z-index:3!important}
+/* 3D character layer must sit above the transparent 2D speech canvas; UI stays above both. */
+#kodexHumanoid3D{z-index:5!important}
+#kodexHumanoid3D canvas{position:absolute;inset:0;z-index:5!important}
 canvas#c{z-index:4!important}
 #menu,#side,#dock,#vdock,#toast,#modal,#game,#stoprec{z-index:8!important}
 /* Responsive visual repair */
