@@ -144,8 +144,7 @@ body:before{content:"KODEX";position:fixed;z-index:5;top:calc(env(safe-area-inse
 const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
 const COL=['#ff8fb1','#63e6ff','#ffd35a','#8dff9e','#c5a3ff','#ffab6b'];
 const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'], use=[1,1,1,1,1,1];
-// Share the live legacy agent state with the Three.js renderer; keep both renderers in sync.
-window.bots=bots; window.use=use;
+// The Three.js renderer receives the agent state immediately after bots are initialized.
 const CODE='const bot=new Robot();art.push(code);if(love)build();=>{}';
 const U=8, T=8; // cache pixels per letter, letters per tile
 let W,H,img,cells,cols,rows,art,old,tiles=[],state='idle',t0=0,now=0,anim='Printer',style='Original',sweep=-9;
@@ -288,6 +287,7 @@ function picture(v){
 function oval(x,y,a,b,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
 function line(p,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}
 const bots=[0,1,2,3,4,5].map(i=>({x:60+i*55,y:innerHeight*.7,vx:0,job:null,poke:-9,trail:[]}));
+window.bots=bots; window.use=use;
 function orb(x,y,r,c){const q=g.createRadialGradient(x-r*.35,y-r*.45,r*.08,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.35,c);q.addColorStop(1,'#35216b');oval(x,y,r,r,q)}
 const HATS=['none','crown','cap','bow','phones'], hats=[4,2,1,3,0,2];
 let lite=false,hintAt=0,hid=[0,0,0],teach=false,bn=false,head=null;
