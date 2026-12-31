@@ -41,6 +41,7 @@ input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex
 <button id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
 <aside id="side">
   <div class="sideBrand"><strong>KODEX</strong><span>CREATIVE CONTROL DECK</span></div>
+  <button id="open3dLab" type="button" style="width:100%;margin:14px 0 12px;background:linear-gradient(110deg,#2859a5,#8b3db0,#df4f9b)!important">✧ Open 3D Worlds Lab</button>
   <label class="btn" for="file" style="display:block;text-align:center;background:#ff5fa2">📷 Choose photo</label>
   <input id="file" type="file" accept="image/*">
   <h3>🎨 Themes</h3><div class="row" id="themes"></div>
@@ -68,7 +69,31 @@ input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex
   <h3>💌 Card and poster</h3><div class="row" id="occ"></div><input type="text" id="title" value="Happy New Year 2027"><input type="text" id="who" placeholder="Name"><input type="text" id="msg" placeholder="Your message"><input type="text" id="qr" placeholder="QR code link (optional)"><div class="row" id="sizes"></div><button id="make" style="width:100%;margin-top:8px">✨ Make card</button>
   <h3>↔ Before / after</h3><button id="cmp">Compare: off</button><input type="range" id="split" min="0" max="100" value="50">
   <h3>🎬 Video and camera</h3><div class="row"><label class="btn" for="vfile">🎞 Video to code</label><button id="cam">🤳 Live camera</button><button id="reel">⏺ Record build reel</button></div><input type="file" id="vfile" accept="video/*" hidden>
+
 </aside>
+<section id="kodex3dLab" aria-label="KODEX 3D Worlds Lab" hidden>
+ <div class="k3d-shell">
+  <header class="k3d-head"><div><div class="k3d-eyebrow">KODEX / IMMERSIVE PLAYGROUND</div><h2>3D Worlds Lab</h2><p>Choose a world. Explore its motion. Your original Studio stays untouched.</p></div><button id="close3dLab" type="button" aria-label="Close 3D Worlds Lab">✕</button></header>
+  <div class="k3d-layout">
+   <nav class="k3d-picker" aria-label="3D mechanisms">
+    <button class="k3d-choice active" data-world="planet"><b>01</b><span>Floating 3D World</span><small>Planet · islands · orbit rings</small></button>
+    <button class="k3d-choice" data-world="portal"><b>02</b><span>Holographic Portal</span><small>Energy vortex · rotating gates</small></button>
+    <button class="k3d-choice" data-world="universe"><b>03</b><span>3D Particle Universe</span><small>Particle field · crystal core</small></button>
+    <button class="k3d-choice" data-world="studio"><b>04</b><span>Dynamic 3D Studio</span><small>Robot arm · work platform</small></button>
+    <button class="k3d-choice" data-world="weather"><b>05</b><span>Dynamic Weather World</span><small>Clouds · rain · lightning</small></button>
+    <button class="k3d-choice" data-world="orbit"><b>06</b><span>Mechanical Orbit System</span><small>Gyroscope · satellites</small></button>
+    <button class="k3d-choice" data-world="fantasy"><b>07</b><span>Dreamy Fantasy Scene</span><small>Floating island · castle · falls</small></button>
+    <button class="k3d-choice" data-world="mesh"><b>08</b><span>Interactive 3D Mesh</span><small>Live nodes · connected geometry</small></button>
+   </nav>
+   <div class="k3d-stage">
+    <canvas id="kodex3dCanvas" aria-label="Interactive Three.js 3D preview"></canvas>
+    <div class="k3d-overlay"><span id="k3dName">FLOATING 3D WORLD</span><span id="k3dHint">Drag to rotate · scroll to zoom</span></div>
+    <div class="k3d-actions"><button id="k3dPause" type="button">Ⅱ Pause</button><button id="k3dReset" type="button">↺ Reset view</button><span id="k3dStatus">LIVE 3D · WEBGL</span></div>
+   </div>
+  </div>
+  <footer class="k3d-foot"><span>8 INTERACTIVE MECHANISMS</span><span>Desktop: drag / scroll · Mobile: touch / pinch</span><span>Animations run only while this section is open</span></footer>
+ </div>
+</section>
 <div id="player"></div>
 <div id="dock" hidden>
   <button id="save">💾 Save</button><button id="share">📤 Share</button><button id="crash">💥 Crash pic</button><button id="reset">🔍 Fit</button>
@@ -1379,5 +1404,117 @@ aside#side{z-index:6}
   renderer.setAnimationLoop(draw);
  }
  if(document.readyState==='complete')startWorld();else window.addEventListener('load',startWorld,{once:true});
+})();
+</script>
+
+<style id="kodex-3d-lab-style">
+#kodex3dLab{position:fixed;inset:0;z-index:1000;display:block;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#273c83 0%,#10152f 44%,#050712 100%);color:#f6f8ff;padding:clamp(12px,2vw,28px);font-family:Inter,system-ui,sans-serif}
+#kodex3dLab[hidden]{display:none!important}
+.k3d-shell{max-width:1500px;min-height:calc(100dvh - 24px);margin:auto;display:flex;flex-direction:column;gap:16px}
+.k3d-head{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.k3d-eyebrow{font-size:10px;letter-spacing:.24em;color:#8feaff;font-weight:800}
+.k3d-head h2{font-size:clamp(25px,4vw,42px);margin:5px 0 2px;letter-spacing:-.04em}
+.k3d-head p{font-size:13px;color:#aebbe0;margin:0}
+#close3dLab{width:42px;height:42px;font-size:19px}
+.k3d-layout{display:grid;grid-template-columns:minmax(220px,285px) minmax(0,1fr);gap:14px;flex:1;min-height:540px}
+.k3d-picker{display:grid;grid-template-columns:1fr;gap:8px;align-content:start;overflow:auto;max-height:calc(100dvh - 190px);padding:2px 5px 2px 2px}
+.k3d-choice{display:grid;grid-template-columns:32px 1fr;gap:2px 9px;text-align:left;padding:12px!important;border:1px solid #9db9ff2c!important;background:linear-gradient(145deg,#17264bd9,#0b1227eF)!important;border-radius:13px!important;min-height:65px}
+.k3d-choice b{grid-row:1/3;align-self:center;color:#78eaff;font-size:11px}
+.k3d-choice span{font-size:12px;font-weight:800}
+.k3d-choice small{font-size:10px;color:#9baed7}
+.k3d-choice.active{border-color:#78edff!important;background:linear-gradient(115deg,#1b4b70,#5a2f83)!important;box-shadow:0 0 22px #5b9cff35!important}
+.k3d-stage{position:relative;min-height:520px;overflow:hidden;border:1px solid #a3c8ff42;border-radius:20px;background:radial-gradient(ellipse at 50% 48%,#252b66,#090d20 70%);box-shadow:0 25px 90px #0008,inset 0 0 55px #80baff0b}
+#kodex3dCanvas{display:block;width:100%;height:100%;min-height:520px;touch-action:none}
+.k3d-overlay{position:absolute;top:17px;left:18px;right:18px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 2px 12px #000}
+.k3d-overlay span:first-child{font-size:10px;letter-spacing:.2em;color:#a8f6ff;font-weight:900}
+.k3d-overlay span:last-child{font-size:10px;color:#c4c9e7}
+.k3d-actions{position:absolute;bottom:15px;left:15px;right:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.k3d-actions button{font-size:11px;padding:9px 13px!important}
+#k3dStatus{margin-left:auto;font-size:9px;letter-spacing:.15em;color:#8fffd5}
+.k3d-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#8294c4;font-size:9px;letter-spacing:.1em}
+@media(max-width:760px){#kodex3dLab{padding:12px}.k3d-shell{min-height:calc(100dvh - 24px)}.k3d-layout{display:flex;flex-direction:column;min-height:0}.k3d-picker{display:flex;overflow-x:auto;max-height:none;padding:2px 0 8px;scroll-snap-type:x mandatory}.k3d-choice{min-width:190px;scroll-snap-align:start}.k3d-stage{min-height:56vh;flex:1}.k3d-stage canvas{min-height:56vh}.k3d-overlay{top:12px;left:12px;right:12px}.k3d-overlay span:last-child{display:none}.k3d-foot{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.k3d-choice{transition:none!important}}
+</style>
+<script id="KODEX_3D_WORLDS_LAB">
+(()=>{'use strict';
+ const $=id=>document.getElementById(id),root=$('kodex3dLab'),canvas=$('kodex3dCanvas');
+ if(!root||!canvas)return;
+ let renderer=null,scene=null,camera=null,world=null,active='planet',running=false,raf=0,clock=0,last=0,drag=false,px=0,py=0,rotX=0,rotY=0,zoom=1,downX=0,downY=0,weatherFlash=0;
+ const mobile=matchMedia('(max-width:760px)').matches,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const names={planet:'FLOATING 3D WORLD',portal:'HOLOGRAPHIC PORTAL',universe:'3D PARTICLE UNIVERSE',studio:'DYNAMIC 3D STUDIO',weather:'DYNAMIC WEATHER WORLD',orbit:'MECHANICAL ORBIT SYSTEM',fantasy:'DREAMY FANTASY SCENE',mesh:'INTERACTIVE 3D MESH'};
+ const mat=(c,metal=.35,rough=.3,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:c,emissiveIntensity:em});
+ const basic=(c,op=1)=>new THREE.MeshBasicMaterial({color:c,transparent:op<1,opacity:op});
+ const group=()=>new THREE.Group();
+ function add(parent,geo,material,x=0,y=0,z=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m}
+ function ring(parent,r,tube,color,rx=0,ry=0,rz=0){const m=add(parent,new THREE.TorusGeometry(r,tube,10,100),new THREE.MeshStandardMaterial({color,metalness:.7,roughness:.2,emissive:color,emissiveIntensity:.8}));m.rotation.set(rx,ry,rz);return m}
+ function stars(parent,count=500,range=18){const p=new Float32Array(count*3),c=new Float32Array(count*3),palette=[new THREE.Color('#7deaff'),new THREE.Color('#c28cff'),new THREE.Color('#ff85c8'),new THREE.Color('#ffe18a')];for(let i=0;i<count;i++){p[i*3]=(Math.random()-.5)*range;p[i*3+1]=(Math.random()-.5)*range*.65;p[i*3+2]=-Math.random()*range;const q=palette[i%palette.length];c.set([q.r,q.g,q.b],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:mobile?.045:.065,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));parent.add(o);return o}
+ function build(id){
+  if(world)scene.remove(world);world=group();scene.add(world);stars(world,mobile?180:480,22);
+  const lights=[new THREE.PointLight('#72eaff',2.8,18),new THREE.PointLight('#ff6fc8',2.1,16),new THREE.PointLight('#a48bff',2.4,18)];lights[0].position.set(-4,4,4);lights[1].position.set(4,-1,2);lights[2].position.set(0,5,-5);lights.forEach(l=>world.add(l));
+  if(id==='planet'){
+   const p=group();world.add(p);add(p,new THREE.SphereGeometry(1.55,48,32),new THREE.MeshStandardMaterial({color:'#2e8ac5',roughness:.8,metalness:.12,emissive:'#102e66',emissiveIntensity:.45}));
+   const landmat=mat('#50c99d',.1,.85,.15);for(let i=0;i<18;i++){const a=i*2.4,lat=Math.sin(i*1.7)*1.1;const land=add(p,new THREE.SphereGeometry(.25+(i%4)*.11,12,8),landmat,Math.cos(a)*1.52*Math.cos(lat),Math.sin(lat)*1.52,Math.sin(a)*1.52*Math.cos(lat));land.scale.set(1.3,.28,.9)}
+   ring(p,2.1,.075,'#ff83d0',.9,.2,.3);ring(p,2.55,.026,'#67edff',1.15,.2,.1);
+   for(let i=0;i<5;i++){const island=group();island.position.set(Math.cos(i*1.25)*3.5,Math.sin(i*1.8)*1.2,Math.sin(i*1.25)*2.2);world.add(island);add(island,new THREE.ConeGeometry(.65,.8,6),mat('#4c7f92'),0,-.35,0);add(island,new THREE.CylinderGeometry(.6,.45,.12,7),mat('#55a66e'),0,.05,0);for(let j=0;j<3;j++){const tree=add(island,new THREE.ConeGeometry(.12,.45,6),mat('#55d99b'),(j-1)*.18,.35,0);tree.rotation.z=(j-1)*-.18}}
+   p.userData.spin=true;
+  }else if(id==='portal'){
+   const p=group();world.add(p);for(let i=0;i<7;i++){const r=ring(p,1.65+i*.18,.035+i*.005,['#5eeaff','#9b70ff','#ff65c5','#65f0d2'][i%4],Math.PI/2+i*.19,0,i*.4);r.userData.spin=(i%2?-.012:.009)*(i+1)}
+   const core=add(p,new THREE.SphereGeometry(.75,32,24),new THREE.MeshPhysicalMaterial({color:'#a477ff',metalness:.25,roughness:.1,transparent:true,opacity:.42,emissive:'#5522aa',emissiveIntensity:1.4}));core.userData.pulse=true;
+   for(let i=0;i<4;i++){const beam=add(p,new THREE.CylinderGeometry(.015,.05,4,8),basic(['#65edff','#ff78c7','#b58cff','#ffce6c'][i],.7),0,0,-.7);beam.rotation.z=i*Math.PI/2}
+   p.userData.spin=true;
+  }else if(id==='universe'){
+   const p=group();world.add(p);const crystal=add(p,new THREE.IcosahedronGeometry(1.35,1),new THREE.MeshPhysicalMaterial({color:'#79eaff',metalness:.65,roughness:.12,wireframe:true,emissive:'#365bff',emissiveIntensity:1.4}));crystal.userData.spin=true;
+   const inner=add(p,new THREE.OctahedronGeometry(.78,1),mat('#e77bff',.4,.15,1.2));inner.userData.spin=true;
+   for(let i=0;i<5;i++)ring(p,1.8+i*.27,.012,['#64eaff','#ed73cf','#9b85ff','#ffcd70','#78ffd5'][i],i*.4,.3,i*.7).userData.spin=true;
+   p.userData.spin=true;
+  }else if(id==='studio'){
+   const p=group();world.add(p);add(p,new THREE.CylinderGeometry(2.4,2.4,.22,64),mat('#243d70',.8,.25,.3),0,-1.7,0);ring(p,2.15,.035,'#61edff',Math.PI/2,0,0).position.y=-1.55;
+   add(p,new THREE.BoxGeometry(2.2,.12,1.4),mat('#344c84',.8,.22),0,-1.48,0);
+   const arm=group();arm.position.set(-.9,-1.4,0);p.add(arm);add(arm,new THREE.CylinderGeometry(.18,.24,.95,18),mat('#8b9bc5',.8,.2),0,.48,0);
+   const joint=add(arm,new THREE.SphereGeometry(.24,20,16),mat('#65eaff',.7,.15,1),0,.98,0);
+   const fore=group();fore.position.set(0,.98,0);arm.add(fore);add(fore,new THREE.CylinderGeometry(.13,.18,.82,18),mat('#a6b7dc',.8,.2),0,.42,0);
+   const wrist=add(fore,new THREE.SphereGeometry(.16,16,12),mat('#ff9c5c',.5,.2,1),0,.85,0);
+   const claw=group();claw.position.set(0,.9,0);fore.add(claw);for(let k=-1;k<=1;k+=2){const finger=add(claw,new THREE.BoxGeometry(.09,.42,.1),mat('#70eaff',.7,.2,1),k*.13,-.2,0);finger.rotation.z=k*.35}
+   p.userData.arm=arm;p.userData.fore=fore;p.userData.claw=claw;
+   const cube=add(p,new THREE.DodecahedronGeometry(.42,0),mat('#ff7fc8',.55,.2,1),.5,-.75,.2);cube.userData.spin=true;
+   for(let i=0;i<3;i++){const m=add(p,new THREE.BoxGeometry(.6,.04,.08),basic('#66eaff'),.9+i*.16,-1.1,0);m.rotation.z=.4}
+  }else if(id==='weather'){
+   const p=group();world.add(p);const sun=add(p,new THREE.SphereGeometry(.65,28,20),new THREE.MeshBasicMaterial({color:'#ffc66d'}),2,2,-2);sun.userData.pulse=true;
+   for(let i=0;i<7;i++){const cloud=group();cloud.position.set((i-3)*1.15,1+Math.sin(i)*.6,-1-(i%3));p.add(cloud);for(let j=0;j<5;j++)add(cloud,new THREE.SphereGeometry(.45+(j%2)*.12,14,10),new THREE.MeshStandardMaterial({color:'#a5b9dc',transparent:true,opacity:.72,roughness:1}), (j-2)*.32,Math.sin(j)*.13,0)}
+   const count=mobile?220:650,pos=new Float32Array(count*3),vel=new Float32Array(count);for(let i=0;i<count;i++){pos[i*3]=(Math.random()-.5)*9;pos[i*3+1]=Math.random()*8-2;pos[i*3+2]=(Math.random()-.5)*5;vel[i]=.8+Math.random()*1.8}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const rain=new THREE.Points(g,new THREE.PointsMaterial({color:'#9feaff',size:.045,transparent:true,opacity:.75}));p.add(rain);p.userData.rain=rain;p.userData.vel=vel;p.userData.count=count;
+   const bolt=add(p,new THREE.CylinderGeometry(.025,.045,3.4,5),new THREE.MeshBasicMaterial({color:'#fff4a3'}),-1,1,-.4);bolt.rotation.z=.3;bolt.visible=false;p.userData.bolt=bolt;
+  }else if(id==='orbit'){
+   const p=group();world.add(p);const core=add(p,new THREE.IcosahedronGeometry(.62,2),new THREE.MeshPhysicalMaterial({color:'#ffb86b',metalness:.6,roughness:.12,emissive:'#f05b92',emissiveIntensity:1.4}));core.userData.spin=true;
+   for(let i=0;i<9;i++){const r=ring(p,1.15+i*.19,.025+(i%3)*.012,['#6ceaff','#ff73c8','#a78aff','#ffca6d'][i%4],i*.41,i*.23,i*.71);r.userData.spin=true}
+   for(let i=0;i<8;i++){const a=i*Math.PI/4,sat=add(p,new THREE.SphereGeometry(.11+(i%3)*.035,14,10),mat(i%2?'#8af5ff':'#ff83cb',.7,.2,1),Math.cos(a)*2.8,Math.sin(a)*1.4,Math.sin(a)*2);sat.userData.orbit={a,r:2.8,y:1.4,phase:i}}
+   p.userData.spin=true;
+  }else if(id==='fantasy'){
+   const p=group();world.add(p);for(let i=0;i<3;i++){const island=group();island.position.set((i-1)*2.7,(i%2)*.45,-i*.7);p.add(island);add(island,new THREE.CylinderGeometry(1.25,.45,.65,7),mat('#4e6d82'),0,-.2,0);add(island,new THREE.CylinderGeometry(1.2,1.1,.12,7),mat('#5cc88d'),0,.18,0);for(let t=0;t<3;t++){const tower=add(island,new THREE.CylinderGeometry(.12,.2,.9,8),mat('#d8a8ff',.5,.3,.2),(t-1)*.4,.68,0);add(island,new THREE.ConeGeometry(.2,.42,8),mat('#ff83ca'),(t-1)*.4,1.3,0)}for(let w=0;w<2;w++){const fall=add(island,new THREE.CylinderGeometry(.1,.18,1.5,8),new THREE.MeshBasicMaterial({color:'#71eaff',transparent:true,opacity:.65}),(w-.5)*.5,-1.1,.25);fall.userData.fall=true}}
+   const moon=add(p,new THREE.SphereGeometry(.7,28,20),mat('#b7d4ff',.2,.7,.4),3.5,3,-3);moon.userData.spin=true;
+   for(let i=0;i<14;i++){const balloon=add(p,new THREE.SphereGeometry(.12,12,8),basic(['#ff87c7','#77eaff','#ffe18a'][i%3]),(Math.random()-.5)*8,Math.random()*4-1,-1-Math.random()*3);balloon.userData.float=i}
+  }else if(id==='mesh'){
+   const p=group();world.add(p);const geo=new THREE.IcosahedronGeometry(1.7,3);const wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#70eaff',wireframe:true,transparent:true,opacity:.65}));p.add(wire);const points=geo.attributes.position,count=points.count;const nodes=new THREE.Group();p.add(nodes);for(let i=0;i<count;i+=3){const n=add(nodes,new THREE.SphereGeometry(.035,8,6),basic(i%2?'#ff75c8':'#9affef'),points.getX(i),points.getY(i),points.getZ(i));n.userData.base=n.position.clone()}
+   const outer=ring(p,2.35,.018,'#a77bff',1,.4,.3);outer.userData.spin=true;wire.userData.mesh=true;p.userData.wire=wire;p.userData.nodes=nodes;
+  }
+  return world;
+ }
+ function init(){if(!window.THREE){$('k3dStatus').textContent='THREE.JS UNAVAILABLE';return}
+  try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1:1.35));renderer.setClearColor(0x050817,0);scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090d20,.025);camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,0,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x16112d,1.7));const a=new THREE.PointLight(0x78eaff,2.2,30);a.position.set(-5,5,7);scene.add(a);const b=new THREE.PointLight(0xff6fc8,2,30);b.position.set(5,-3,4);scene.add(b);build(active);resize();$('k3dStatus').textContent='LIVE 3D · WEBGL'}catch(e){$('k3dStatus').textContent='WEBGL NOT AVAILABLE';console.error('KODEX 3D Lab:',e)}
+ }
+ function resize(){if(!renderer)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+ function animate(ms){if(!running||!renderer)return;raf=requestAnimationFrame(animate);if(ms-last<(mobile?42:24))return;last=ms;const t=ms*.001;if(!reduce){if(world){world.rotation.y=rotY+Math.sin(t*.18)*.04;world.rotation.x=rotX+Math.sin(t*.14)*.025;world.children.forEach(o=>{if(o.userData.spin){o.rotation.y+=.006;o.rotation.x+=.002}if(o.userData.pulse)o.scale.setScalar(1+.08*Math.sin(t*2));if(o.userData.float!==undefined)o.position.y+=Math.sin(t+o.userData.float)*.0008;if(o.userData.orbit){const q=o.userData.orbit;o.position.set(Math.cos(t*.7+q.phase)*q.r,Math.sin(t*.9+q.phase)*q.y,Math.sin(t*.7+q.phase)*2)}if(o.userData.mesh&&active==='mesh'){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),v=1+.035*Math.sin(t*2+x*3+y*2);a.setXYZ(i,x*v,y*v,z*v)}a.needsUpdate=true}});if(world.userData.arm){world.userData.arm.rotation.z=Math.sin(t*1.1)*.55;world.userData.fore.rotation.z=Math.cos(t*1.35)*.5;world.userData.claw.rotation.y=Math.sin(t*1.7)*.5}if(world.userData.rain){const a=world.userData.rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-world.userData.vel[i]*.025;if(y< -3)y=5;a.setY(i,y)}a.needsUpdate=true;world.userData.bolt.visible=Math.sin(t*.8)> .97}if(active==='mesh'&&world.userData.nodes){world.userData.nodes.children.forEach(n=>{const b=n.userData.base;n.position.copy(b).multiplyScalar(1+.07*Math.sin(t*1.7+b.x*2))})}}
+  camera.position.x+=(rotY*.55-camera.position.x)*.025;camera.position.y+=(-rotX*.55-camera.position.y)*.025;camera.position.z+=(10/zoom-camera.position.z)*.04;camera.lookAt(0,0,0);renderer.render(scene,camera)}
+ function open(){root.hidden=false;if(!renderer)init();resize();running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(animate)}
+ function close(){running=false;cancelAnimationFrame(raf);root.hidden=true}
+ function choose(id){active=id;document.querySelectorAll('.k3d-choice').forEach(b=>b.classList.toggle('active',b.dataset.world===id));$('k3dName').textContent=names[id];rotX=rotY=0;zoom=1;if(scene)build(id)}
+ $('open3dLab').addEventListener('click',open);$('close3dLab').addEventListener('click',close);
+ document.querySelectorAll('.k3d-choice').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.world)));
+ $('k3dPause').addEventListener('click',()=>{running=!running;$('k3dPause').textContent=running?'Ⅱ Pause':'▶ Resume';if(running)raf=requestAnimationFrame(animate);else cancelAnimationFrame(raf)});
+ $('k3dReset').addEventListener('click',()=>{rotX=rotY=0;zoom=1;camera.position.set(0,0,10);camera.lookAt(0,0,0)});
+ canvas.addEventListener('pointerdown',e=>{drag=true;downX=e.clientX;downY=e.clientY;px=rotY;py=rotX;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;rotY=px+(e.clientX-downX)*.008;rotX=Math.max(-.8,Math.min(.8,py+(e.clientY-downY)*.008))});
+ canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.8,zoom+e.deltaY*.001))},{passive:false});
+ window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)close()});
 })();
 </script>
