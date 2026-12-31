@@ -80,6 +80,11 @@ details[open]{border-color:var(--ac)!important;box-shadow:0 0 0 1px color-mix(in
 details[open]>summary{color:var(--ac)!important;font-weight:800!important}
 details>.in{animation:kodexSectionIn .22s ease-out}
 @keyframes kodexSectionIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+/* 3D atmosphere is a background layer; keep the character canvas in front */
+#kodex3dLab{position:fixed!important;inset:0!important;z-index:1!important;opacity:1!important;mix-blend-mode:normal!important;background:transparent!important;pointer-events:none!important}
+#kodex3dCanvas{opacity:.9!important;filter:saturate(1.25) contrast(1.08)!important}
+canvas#c{position:fixed!important;inset:0!important;z-index:2!important;background:transparent!important}
+body:before{content:"KODEX";position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 13px);left:50%;transform:translateX(-50%);font-family:system-ui,-apple-system,sans-serif;font-size:clamp(23px,5vw,35px);font-weight:950;font-style:italic;letter-spacing:.22em;color:#dbeaff;background:linear-gradient(180deg,#fff 3%,#d9e7ff 24%,#6d83aa 48%,#fff 58%,#687b9c 78%,#f8fbff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 9px #8deaff88,0 0 24px #657bff77;filter:drop-shadow(0 2px 2px #0009);pointer-events:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -286,17 +291,17 @@ function reach(sh,to,d){const L=24,x=to[0]-sh[0],y=to[1]-sh[1],r=Math.min(Math.h
   return[sh,[sh[0]+Math.cos(e)*L,sh[1]+Math.sin(e)*L],[sh[0]+Math.cos(a)*r,sh[1]+Math.sin(a)*r]]}
 function hand(p,col,t){oval(p[0],p[1],5,5,steel(p[0],5));for(const a of [-.7,0,.7]){const w=Math.sin(t*14+a*4)*.25;line([p,[p[0]+Math.sin(a+w)*11,p[1]+Math.cos(a+w)*11]],'#dfe6fb',2.5)}oval(p[0],p[1],2,2,col)}
 function robot(n){
-  const b=bots[n], S=robotScale()*.9, col=COL[n], t=now+n*1.9, a=team(), slot=a.indexOf(n);
+  const b=bots[n], S=robotScale()*.78, col=COL[n], t=now+n*1.9, a=team(), slot=a.indexOf(n);
   const printing=state==='build'&&head, onLift=printing&&slot<2, happy=now-cheer<5, poked=now-b.poke<1, smash=state==='crash'&&now-t0<1.6, sad=state==='empty';
   const beat=playing?Math.abs(Math.sin((ac&&ac.state==='running'?ac.currentTime:now)*6.6)):0;
-  let tx=robotX(n)+Math.sin(t*.7)*W*.05, ty=H-74;
+  let tx=robotX(n)+Math.sin(t*.7)*W*.025, ty=H-48;
   if(onLift){tx=slot?W-30:30;ty=head.y+52*S}
   if(printing&&!onLift){tx=robotX(n);const trip=(now+n*4.3)%17;
     if(trip<3.2){tx=robotX(n)<W/2?-60:W+60;b.fetching=true}else if(b.fetching){b.fetching=false;b.tool=((b.tool|0)+1)%3;say(n,'Got a new '+['pen','wrench','brush'][b.tool]+'!')}}
   if(smash){const v=view();tx=v.x+cols*v.s*(.12+.15*n);ty=v.y+rows*v.s*(n%2?.45:.8)}
-  if(happy){ty=H-74-Math.abs(Math.sin(now*6+n))*55}
+  if(happy){ty=H-48-Math.abs(Math.sin(now*3+n))*18}
   const ox=b.x;b.x+=(tx-b.x)*.12;b.y+=(ty-b.y)*.12;
-  const walk=Math.max(-1,Math.min(1,(b.x-ox)*2)), step=Math.sin(now*11+n)*Math.abs(walk)*7+Math.sin(t*2)*1.5;
+  const walk=Math.max(-1,Math.min(1,(b.x-ox)*2)), step=Math.sin(now*7+n)*Math.abs(walk)*4+Math.sin(t*1.4)*.7;
   if(onLift){g.save();g.strokeStyle='#8c96ba';g.lineWidth=3; // scissor lift
     const h=Math.max(0,H-58-b.y)/5;for(let i=0;i<5;i++){const y=b.y+i*h;line([[b.x-14,y],[b.x+14,y+h]],'#8c96ba',3);line([[b.x+14,y],[b.x-14,y+h]],'#6a7398',3)}g.restore()}
   g.save();g.translate(b.x,b.y-beat*8);g.scale(S,S);
@@ -304,11 +309,11 @@ function robot(n){
   limb([-8,-30],[-11-step*.4,-16],[-10-step,-2],col);limb([8,-30],[11+step*.4,-16],[10+step,-2],col);
   plate(-18-step,-5,15,8,3);plate(3+step,-5,15,8,3);
   g.translate(0,Math.sin(t*3)*1.2);
-  plate(-10,-37,20,10,4);plate(-17,-68,34,33,10);
+  plate(-11,-38,22,11,5);plate(-17,-68,34,33,10);
   g.shadowColor=col;g.shadowBlur=14;oval(0,-52,7,7,col);g.shadowBlur=0;
   g.save();g.translate(0,-52);g.rotate(now*(printing?6:1.5));g.strokeStyle='#1c2140';g.lineWidth=2;for(let i=0;i<3;i++){g.rotate(2.09);line([[0,0],[0,-6]],'#1c2140',2)}g.restore();
   // arms
-  const swing=Math.sin(t*(happy?10:2.5));
+  const swing=Math.sin(t*(happy?5:1.25));
   let L=[-28,-38+swing*4], R=[28,-38-swing*4];
   if(printing){
     const hx=(head.x-b.x)/S, hy=(head.y-b.y)/S+beat*8/S;
@@ -320,12 +325,12 @@ function robot(n){
   if(happy){L=[-34,-96+swing*8];R=[34,-96-swing*8]}
   if(smash){R=[30,-80+Math.abs(Math.sin(now*9))*45]}
   if(playing&&!printing&&!happy&&!smash){L=[-33,-60+Math.sin(now*6.6)*24];R=[33,-60-Math.sin(now*6.6)*24]}
-  if(!printing&&!happy&&!playing&&!smash&&(now+n*3)%9<2)R=[34,-86+Math.sin(now*13)*7];
+  if(!printing&&!happy&&!playing&&!smash){const pose=(now+n*1.7)%8;if(pose<2.2){R=[30,-49+Math.sin(now*2.2+n)*5];L=[-27,-34]}else if(pose<4.5){L=[-31,-46+Math.sin(now*2+n)*4];R=[27,-35]}else{L=[-25,-34];R=[25,-34]}}
   for(const [sx,h,d] of [[-17,L,1],[17,R,-1]]){const p=reach([sx,-62],h,d);limb(...p,col);hand(p[2],col,t);
     if(printing){g.fillStyle=col;g.font='bold 9px monospace';for(let i=0;i<3;i++){const k=(now*2.5+i/3)%1;g.globalAlpha=1-k;g.fillText(CODE[(i+n+(now*8|0))%CODE.length],p[2][0]+Math.sin(i*2)*k*14,p[2][1]-k*22)}g.globalAlpha=1}}
   if(printing&&!onLift&&b.tool!==undefined){const h=R;line([h,[h[0]+8,h[1]-14]],['#ffd35a','#cfd8f5','#d9a066'][b.tool],4);oval(h[0]+9,h[1]-16,3+b.tool,3+b.tool,col)}
   if(smash){line([R,[R[0]+9,R[1]-17]],'#d9a066',5);plate(R[0]-3,R[1]-30,24,14,3)}
-  if(printing&&!onLift){plate(-24,-30,48,13,3,'#232a4d');for(let i=0;i<9;i++){g.fillStyle=Math.random()<.3?col:'#8891b8';g.fillRect(-21+i*5,-26,3,3)}}
+  if(printing&&!onLift){plate(-20,-31,40,12,4,'#18233e');plate(-9,-30,18,7,3,col);}
   // head
   g.translate(0,-70);g.rotate(Math.sin(t*1.3)*.1+walk*.1+(poked?(now-b.poke)*6.283:0));
   plate(-5,-4,10,8,2);plate(-19,-32,38,29,12);plate(-23,-23,6,12,2,col);plate(17,-23,6,12,2,col);
@@ -338,12 +343,9 @@ function robot(n){
     else{g.shadowColor=col;g.shadowBlur=8;oval(x+dx*.7,-19+dy*.7+(sad?2:0),3.5,blink?.8:4.5,'#8ff3ff');g.shadowBlur=0}
   }
   line([[-4,sad?-10:-13],[0,sad?-13:-10+(printing?Math.sin(now*8+n):0)],[4,sad?-10:-13]],'#8ff3ff',1.5);
-  const hat=HATS[hats[n]];
-  if(hat==='crown'){g.fillStyle='#ffd35a';g.beginPath();[[-13,-31],[-13,-45],[-6,-37],[0,-48],[6,-37],[13,-45],[13,-31]].forEach(p=>g.lineTo(...p));g.fill()}
-  else if(hat==='cap'){g.fillStyle=col;g.beginPath();g.arc(0,-30,15,3.14,6.28);g.fill();plate(2,-33,23,5,2,col)}
-  else if(hat==='bow'){oval(-8,-34,9,6,col);oval(8,-34,9,6,col);oval(0,-34,4,4,'#fff')}
-  else if(hat==='phones'){g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.arc(0,-18,23,3.5,5.93);g.stroke()}
-  else{line([[0,-32],[Math.sin(t*5)*4,-43]],'#c3cce6',2.5);oval(Math.sin(t*5)*4,-45,4,4,col)}
+  // Clean human-android head: no cap, crown, bow or antenna.
+  g.strokeStyle=col;g.lineWidth=2.4;g.beginPath();g.arc(0,-18,23,3.55,5.87);g.stroke();
+  plate(-12,-8,24,3,1.5,'#a9b8d6');
   g.restore();
   g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle=theme==='Pure white'?'#111':'#fff';g.fillText(names[n],b.x,b.y+10);
 }
@@ -470,7 +472,7 @@ function frame(ms){requestAnimationFrame(frame);if(kodexMobile&&ms-kodexFrameLas
   if(msg){g.font='bold 12px system-ui';const w=g.measureText(msg).width+18,x=Math.max(4,Math.min(W-w-4,bots[who].x-w/2)),y=Math.max(48,bots[who].y-80*robotScale());
     g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(x,y,w,24,12):g.rect(x,y,w,24);g.fill();g.fillStyle='#1d1650';g.fillText(msg,x+w/2,y+12)}
   if(now-cheer<5&&!lite){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const a=(now-cheer+k*.37)%1.2,x=W*(.15+.23*k),y=H*(.18+.1*(k%2));g.globalAlpha=Math.max(0,1-a);for(let i=0;i<22;i++){const r=i*.2856;oval(x+Math.cos(r)*a*80,y+Math.sin(r)*a*80+a*a*30,2.5,2.5,COL[k])}}g.restore()}
-  logo(W-62,4);g.textAlign='center';
+  g.textAlign='center';
   if(now-cheer<4)for(let k=0;k<80;k++){g.fillStyle=COL[k%6];g.fillRect((k*97.3)%W+Math.sin(now*3+k)*12,(now-cheer)*(150+k%7*40)-(k*37)%200,5,9)}
 }
 requestAnimationFrame(frame);
@@ -1438,11 +1440,11 @@ aside#side{z-index:6}
 </script>
 
 <style id="kodex-3d-lab-style">
-#kodex3dLab{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.34;mix-blend-mode:screen}
+#kodex3dLab{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;opacity:1;mix-blend-mode:normal;background:transparent}
 #kodex3dLab[hidden]{display:none!important}
-#kodex3dCanvas{display:block;width:100%;height:100%;min-height:100%;touch-action:none}
-@media(max-width:760px){#kodex3dLab{opacity:.22}}
-@media(prefers-reduced-motion:reduce){#kodex3dLab{opacity:.12}}
+#kodex3dCanvas{display:block;width:100%;height:100%;min-height:100%;touch-action:none;opacity:.9}
+@media(max-width:760px){#kodex3dCanvas{opacity:.82}}
+@media(prefers-reduced-motion:reduce){#kodex3dCanvas{opacity:.55}}
 </style>
 <script id="KODEX_3D_WORLDS_LAB">
 (()=>{'use strict';
