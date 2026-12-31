@@ -1742,6 +1742,7 @@ aside#side{z-index:6}
   const pink=new T.MeshStandardMaterial({color:0xffa1bd,emissive:0xff6d9c,emissiveIntensity:3.1,roughness:.2});
   const white=new T.MeshStandardMaterial({color:0xe6edf5,metalness:.16,roughness:.4});
   const joints={};
+  let head; // shared reference for both robot silhouettes and the animation rig
   const makeHeart=(parent)=>{
    const sh=new T.Shape();sh.moveTo(0,-.18);sh.bezierCurveTo(-.12,-.05,-.34,.12,-.28,.3);sh.bezierCurveTo(-.22,.48,.02,.43,.1,.27);sh.bezierCurveTo(.22,.46,.46,.42,.48,.22);sh.bezierCurveTo(.5,.05,.22,-.12,.1,-.24);sh.closePath();
    const geo=new T.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035});
@@ -1758,7 +1759,7 @@ aside#side{z-index:6}
    const faceLine=new T.Mesh(new T.TorusGeometry(.045,.008,6,20),pink);faceLine.position.set(0,1.23,.365);faceLine.scale.set(1.7,.45,1);rig.add(faceLine);
    makeHeart(rig);
    const neck=link(rig,soft,.12,.07);neck.position.set(0,1.67,0);
-   const head=new T.Group();head.position.set(0,1.65,0);rig.add(head);sphere(head,soft,0,0,0,.46,.52,.38);
+   head=new T.Group();head.position.set(0,1.65,0);rig.add(head);sphere(head,soft,0,0,0,.46,.52,.38);
    for(const x of [-1,1])sphere(head,visor,x*.14,.06,.34,.045,.055,.025);
    for(const side of [-1,1]){
     const arm=new T.Group();arm.position.set(side*.39,1.03,.02);rig.add(arm);
@@ -1776,7 +1777,7 @@ aside#side{z-index:6}
    capsule(rig,blackCloth,0,.27,0,.34,.19,.25);
    const pocket=new T.Mesh(new T.BoxGeometry(.43,.2,.045),variant===0?hoodie:blackCloth);pocket.position.set(0,.96,.29);rig.add(pocket);
    const neck=link(rig,joint,.18,.09);neck.position.set(0,1.55,0);
-   const head=new T.Group();head.position.set(0,1.94,0);rig.add(head);
+   head=new T.Group();head.position.set(0,1.94,0);rig.add(head);
    sphere(head,headMat,0,0,0,.48,.49,.4);
    if(variant===0){
     // Oversized fabric hood around a dark glass visor; no cap or extra costume parts.
