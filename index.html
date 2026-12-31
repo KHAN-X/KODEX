@@ -1777,10 +1777,9 @@ canvas#c{z-index:4!important}
    }
   }else{
    // Hoodie bot and Shadow cat bot share articulated streetwear proportions.
-   const cloth=variant===0?hoodie:blackCloth, headMat=variant===0?visor:visor, eyeMat=variant===0?pink:light;
-   capsule(rig,cloth,0,1.12,0,.43,.53,.29);
-   capsule(rig,cloth,0,.56,0,.34,.27,.25);
-   capsule(rig,blackCloth,0,.27,0,.34,.19,.25);
+   const cloth=hoodie, headMat=visor, eyeMat=light;
+   capsule(rig,cloth,0,1.02,0,.47,.68,.34);
+   capsule(rig,cloth,0,.48,0,.38,.38,.3);
    const pocket=new T.Mesh(new T.BoxGeometry(.43,.2,.045),variant===0?hoodie:blackCloth);pocket.position.set(0,.96,.29);rig.add(pocket);
    const neck=link(rig,joint,.18,.09);neck.position.set(0,1.55,0);
    head=new T.Group();head.position.set(0,1.94,0);rig.add(head);
@@ -1821,13 +1820,13 @@ canvas#c{z-index:4!important}
    joints[side<0?'ll':'rl']=hip;joints[side<0?'lk':'rk']=knee;
   }
   // Individual futuristic command pod: padded seat, backrest and illuminated hover-ring.
-  const pod=new T.Group();rig.add(pod);
-  const podShell=new T.MeshStandardMaterial({color:0x080d18,metalness:.9,roughness:.22});
-  const podPad=new T.MeshPhysicalMaterial({color:0x151d2a,metalness:.48,roughness:.34,clearcoat:.7});
+  const pod=new T.Group();root.add(pod);
+  const podShell=new T.MeshStandardMaterial({color:0x182638,metalness:.82,roughness:.24,emissive:0x071727,emissiveIntensity:.55});
+  const podPad=new T.MeshPhysicalMaterial({color:0x26394d,metalness:.38,roughness:.38,clearcoat:.85});
   const podGlow=new T.MeshStandardMaterial({color:0x72eaff,emissive:0x39cfff,emissiveIntensity:2.2,metalness:.35,roughness:.2});
-  const seat=new T.Mesh(new T.BoxGeometry(.96,.18,.72),podPad);seat.position.set(0,.48,.02);pod.add(seat);
-  const back=new T.Mesh(new T.BoxGeometry(.84,.94,.18),podShell);back.position.set(0,1.02,-.5);back.rotation.x=-.1;pod.add(back);
-  const backPad=new T.Mesh(new T.BoxGeometry(.68,.72,.05),podPad);backPad.position.set(0,1.05,-.395);backPad.rotation.x=-.1;pod.add(backPad);
+  const seat=new T.Mesh(new T.BoxGeometry(1.08,.2,.82),podPad);seat.position.set(0,.43,.04);pod.add(seat);
+  const back=new T.Mesh(new T.BoxGeometry(1.02,1.18,.2),podShell);back.position.set(0,1.08,-.57);back.rotation.x=-.1;pod.add(back);
+  const backPad=new T.Mesh(new T.BoxGeometry(.78,.88,.065),podPad);backPad.position.set(0,1.1,-.455);backPad.rotation.x=-.1;pod.add(backPad);
   for(const side of [-1,1]){const armrest=new T.Mesh(new T.BoxGeometry(.13,.12,.48),podShell);armrest.position.set(side*.48,.76,-.08);pod.add(armrest);const rail=new T.Mesh(new T.BoxGeometry(.025,.035,.38),podGlow);rail.position.set(side*.48,.83,-.08);pod.add(rail)}
   const pedestal=new T.Mesh(new T.CylinderGeometry(.25,.34,.22,32),podShell);pedestal.position.set(0,.25,-.12);pod.add(pedestal);
   const ring=new T.Mesh(new T.TorusGeometry(.48,.035,10,48),podGlow);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,-.12);pod.add(ring);
@@ -1836,12 +1835,12 @@ canvas#c{z-index:4!important}
    const sideFrame=new T.Mesh(new T.BoxGeometry(.09,.72,.12),podShell);for(const side of [-1,1]){const frame=sideFrame.clone();frame.position.set(side*.53,.72,-.12);pod.add(frame);}
   const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#7deaff';ctx.shadowBlur=14;ctx.fillText((window.names&&window.names[i])||names[i],128,43);
   const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(label),transparent:true,depthWrite:false}));sprite.scale.set(.8,.2,1);sprite.position.set(0,-.1,.08);root.add(sprite);
-  root.userData={...joints,head,rig,light,accent,phase:i*1.07,variant};root.scale.setScalar(innerWidth<600?.57:.62);scene.add(root);return root;
+  root.userData={...joints,head,rig,light,accent,phase:i*1.07,variant};root.scale.setScalar(innerWidth<600?.43:.58);scene.add(root);return root;
  }
  const bots=names.map((_,i)=>makeBot(i));
  const dampVelocity=new WeakMap();const damp=(obj,key,target,dt,k=18,d=7)=>{let vel=dampVelocity.get(obj);if(!vel){vel={};dampVelocity.set(obj,vel)}vel[key]=(vel[key]||0)+(target-obj[key])*k*dt;vel[key]*=Math.exp(-d*dt);obj[key]+=vel[key]*dt};
  let last=0,raf=0;
- function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.57:.62))}
+ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.43:.58))}
  addEventListener('resize',resize);
  function animate(ms){
   raf=requestAnimationFrame(animate);if(ms-last<(innerWidth<700?40:28))return;
