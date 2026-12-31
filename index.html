@@ -1708,93 +1708,123 @@ aside#side{z-index:6}
 <script id="KODEX_HUMANOID_ROBOTS_3D">
 (()=> {
  if(!window.THREE||window.KODEXHumanoid3D)return;
- const THREE=window.THREE, host=document.createElement('div');host.id='kodexHumanoid3D';document.body.appendChild(host);
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);
- const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,0,15);
- scene.add(new THREE.HemisphereLight(0xcceaff,0x18213e,2.05));
- const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(-4,7,9);scene.add(key);
- const rim=new THREE.PointLight(0x57dfff,2.4,18);rim.position.set(4,2,5);scene.add(rim);
- const pink=new THREE.PointLight(0xd45bff,1.7,14);pink.position.set(-5,-2,4);scene.add(pink);
- const mat=(color,metal=0.65,rough=.3,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,emissive,emissiveIntensity:emissive?0.55:0});
- const dark=mat(0x111a30,.82,.26), silver=mat(0xb8c8df,.82,.24), joint=mat(0x34415f,.7,.3), visor=mat(0x071328,.55,.16), white=mat(0xe8f5ff,.55,.2);
- const sphere=(parent,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o};
- const box=(parent,m,x,y,z,sx,sy,sz,r=.12)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.rotation.z=r;parent.add(o);return o};
- const cyl=(parent,m,x,y,z,rt,rb,h)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);o.position.set(x,y,z);parent.add(o);return o};
- function segment(parent,m,len,r){const g=new THREE.Group();parent.add(g);const mesh=cyl(g,m,0,-len/2,0,r*.8,r,len);sphere(g,joint,0,-len,0,r*1.05,r*1.05,r*1.05);return g}
- const colors=[0x54dcff,0xff73bd,0xffc45f,0x78f0ae,0xb18cff,0xff9b68];
+ const T=window.THREE,host=document.getElementById('kodexHumanoid3D')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'kodexHumanoid3D'}));
+ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0,0);host.appendChild(renderer.domElement);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,0,15);
+ scene.add(new T.HemisphereLight(0xd8eeff,0x11182d,2.2));
+ const key=new T.DirectionalLight(0xffffff,2.3);key.position.set(-4,7,9);scene.add(key);
+ const rim=new T.PointLight(0x62dcff,2.7,20);rim.position.set(4,3,5);scene.add(rim);
+ const goldLight=new T.PointLight(0xffbd63,2.1,17);goldLight.position.set(-4,-1,5);scene.add(goldLight);
+ const mat=(c,m=.7,r=.25,e=0)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e,emissiveIntensity:e?1.15:0});
+ const shell=mat(0xb9d2e4,.88,.2), pearl=mat(0xe4edf4,.72,.22), graphite=mat(0x101b2b,.86,.25), joint=mat(0x35465c,.8,.27), face=mat(0x9eb8cb,.8,.24), black=mat(0x07111d,.45,.12);
+ const gold=new T.MeshStandardMaterial({color:0xffc66d,metalness:.8,roughness:.18,emissive:0xff9c32,emissiveIntensity:2.2});
+ const sphere=(p,m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(new T.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
+ const capsule=(p,m,x,y,z,rx,ry,rz)=>sphere(p,m,x,y,z,rx,ry,rz);
+ const link=(p,m,len,rad)=>{const g=new T.Group();p.add(g);const o=new T.Mesh(new T.CapsuleGeometry(rad,Math.max(.02,len-rad*2),4,10),m);o.rotation.z=Math.PI;g.add(o);o.position.y=-len/2;return g};
+ const line=(p,pts,m=gold,r=.012)=>{const curve=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));const mesh=new T.Mesh(new T.TubeGeometry(curve,20,r,6,false),m);p.add(mesh);return mesh};
+ const colors=[0x63ddff,0xff83bd,0xffc56d,0x78edb0,0xb99aff,0xffa16d];
+ const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'];
  function makeBot(i){
-  const root=new THREE.Group(), body=new THREE.Group();root.add(body);
-  const accent=mat(colors[i],.48,.22,colors[i]);const glow=new THREE.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:1.2,metalness:.25,roughness:.2});
-  // Compact athletic humanoid proportions, clean silhouette without hats or decorative clutter.
-  sphere(body,dark,0,1.25,0,.38,.18,.25);
-  box(body,dark,0,.83,0,.64,.78,.34,0);
-  box(body,silver,0,.91,.19,.52,.52,.08,0);
-  box(body,accent,0,.91,.245,.23,.07,.035,0);
-  sphere(body,glow,0,.61,.22,.055,.055,.035);
-  box(body,joint,0,.38,0,.39,.2,.27,0);
-  const neck=cyl(body,silver,0,1.37,0,.09,.11,.18);
-  const head=new THREE.Group();head.position.set(0,1.62,0);body.add(head);
-  sphere(head,silver,0,0,0,.31,.34,.27);
-  sphere(head,visor,0,-.015,.205,.265,.16,.105);
-  for(const x of [-.105,.105]){sphere(head,glow,x,-.015,.294,.045,.055,.025);sphere(head,white,x,-.005,.315,.012,.018,.009)}
-  box(head,accent,0,-.23,.21,.12,.025,.025,0);
-  for(const x of [-1,1]){
-   sphere(body,accent,x*.39,1.12,0,.13,.16,.14);
-   const upper=segment(body,silver,.38,.105);upper.position.set(x*.43,1.04,0);upper.rotation.z=x*.12;
-   const elbow=new THREE.Group();elbow.position.set(0,-.38,0);upper.add(elbow);sphere(elbow,accent,0,0,0,.12,.12,.12);
-   const fore=segment(elbow,silver,.34,.085);fore.position.set(0,0,0);
-   const wrist=new THREE.Group();wrist.position.set(0,-.34,0);fore.add(wrist);sphere(wrist,joint,0,0,0,.085,.085,.085);
-   box(wrist,silver,0,-.105,.01,.16,.2,.12,0);
-   for(let f=0;f<3;f++)box(wrist,white,(f-1)*.052,-.22,.02,.035,.09,.045,0);
-   root.userData[x<0?'leftUpper':'rightUpper']=upper;root.userData[x<0?'leftElbow':'rightElbow']=elbow;
+  const root=new T.Group(), rig=new T.Group();root.add(rig);
+  const accent=mat(colors[i],.55,.2,colors[i]), light=new T.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:2.0,metalness:.3,roughness:.18});
+  // Human-like silhouette: shaped torso, waist, pelvis, neck and softly sculpted face.
+  capsule(rig,graphite,0,1.17,0,.34,.49,.22);
+  capsule(rig,shell,0,1.18,.11,.31,.43,.19);
+  capsule(rig,graphite,0,.58,0,.23,.25,.18);
+  capsule(rig,pearl,0,.38,0,.31,.19,.2);
+  sphere(rig,gold,0,.83,.29,.045,.045,.025);
+  // Shoulder and chest circuit paths.
+  for(const side of [-1,1]){
+   line(rig,[[side*.08,1.48,.25],[side*.2,1.34,.29],[side*.26,1.13,.28],[side*.19,.96,.3],[side*.08,.87,.3]],gold,.012);
+   sphere(rig,light,side*.26,1.12,.29,.035,.035,.025);
   }
-  for(const x of [-1,1]){
-   const hip=new THREE.Group();hip.position.set(x*.19,.32,0);body.add(hip);sphere(hip,accent,0,0,0,.13,.13,.14);
-   const thigh=segment(hip,silver,.43,.125);const knee=new THREE.Group();knee.position.set(0,-.43,0);thigh.add(knee);
-   const shin=segment(knee,silver,.4,.095);const foot=box(knee,dark,0,-.48,.1,.25,.12,.42,0);
-   root.userData[x<0?'leftLeg': 'rightLeg']=hip;
+  line(rig,[[-.1,.58,.18],[0,.72,.25],[.1,.58,.18]],gold,.012);
+  const neck=link(rig,shell,.19,.085);neck.position.set(0,1.54,0);
+  const head=new T.Group();head.position.set(0,1.78,0);rig.add(head);
+  capsule(head,face,0,0,0,.265,.32,.235);
+  capsule(head,pearl,0,-.09,.13,.225,.205,.16);
+  // Face plate, expressive luminous eyes, nose bridge and subtle mouth grille.
+  capsule(head,black,0,.015,.205,.225,.115,.075);
+  for(const x of [-.095,.095]){
+   sphere(head,light,x,.02,.27,.052,.036,.022);
+   sphere(head,pearl,x,.025,.29,.012,.012,.009);
+   line(head,[[x*.7,.1,.265],[x*1.15,.12,.245]],gold,.009);
   }
-  // Small shoulder badges and illuminated spine detail.
-  box(body,accent,0,1.2,.23,.24,.07,.05,0);
-  const spine=box(body,glow,0,.76,-.19,.045,.46,.035,0);
-  const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#5feaff';ctx.shadowBlur=12;ctx.fillText((window.names&&window.names[i])||['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'][i],128,43);
-  const tex=new THREE.CanvasTexture(label), sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(.85,.21,1);sprite.position.set(0,-.1,.1);root.add(sprite);
-  root.userData.head=head;root.userData.body=body;root.userData.accent=accent;root.userData.i=i;root.scale.setScalar(innerWidth<600?.62:.82);
-  scene.add(root);return root;
+  capsule(head,shell,0,-.09,.27,.025,.075,.035);
+  line(head,[[-.07,-.205,.265],[0,-.22,.28],[.07,-.205,.265]],gold,.008);
+  // Fine gold temple traces and circular ear actuator.
+  for(const side of [-1,1]){
+   sphere(head,graphite,side*.265,-.015,0,.07,.13,.13);
+   sphere(head,gold,side*.31,-.015,.01,.025,.055,.055);
+   line(head,[[side*.2,.12,.13],[side*.28,.08,.04],[side*.29,-.08,.04]],gold,.009);
+  }
+  // Light, thin optical frame inspired by the supplied portrait.
+  for(const side of [-1,1]){
+   const frame=new T.Mesh(new T.TorusGeometry(.105,.009,6,28),gold);frame.position.set(side*.105,.025,.287);head.add(frame);
+  }
+  line(head,[[-.01,.025,.29],[.01,.025,.29]],gold,.008);
+  // Articulated arms: shoulder -> upper arm -> elbow -> forearm -> wrist -> five-finger hand.
+  const joints={};
+  for(const side of [-1,1]){
+   const shoulder=new T.Group();shoulder.position.set(side*.34,1.39,0);rig.add(shoulder);
+   sphere(shoulder,graphite,0,0,0,.145,.16,.15);sphere(shoulder,light,side*.015,0,.13,.045,.045,.025);
+   const upper=link(shoulder,shell,.39,.095);upper.position.set(0,-.19,0);
+   const elbow=new T.Group();elbow.position.set(0,-.39,0);upper.add(elbow);sphere(elbow,joint,0,0,0,.105,.105,.105);sphere(elbow,gold,0,0,.09,.035,.035,.02);
+   const fore=link(elbow,pearl,.36,.078);fore.position.set(0,-.18,0);
+   const wrist=new T.Group();wrist.position.set(0,-.36,0);fore.add(wrist);sphere(wrist,joint,0,0,0,.075,.075,.075);
+   capsule(wrist,shell,0,-.09,.015,.105,.12,.07);
+   for(let f=0;f<4;f++){const finger=link(wrist,pearl,.105,.018);finger.position.set((f-1.5)*.042,-.16,.02);finger.rotation.z=(f-1.5)*-.12}
+   const thumb=link(wrist,shell,.105,.024);thumb.position.set(side*.105,-.085,.035);thumb.rotation.z=-side*.75;
+   joints[side<0?'lu':'ru']=upper;joints[side<0?'le':'re']=elbow;joints[side<0?'lf':'rf']=fore;joints[side<0?'lw':'rw']=wrist;
+  }
+  // Hip joints, tapered legs, knees, ankles and planted feet.
+  for(const side of [-1,1]){
+   const hip=new T.Group();hip.position.set(side*.17,.31,0);rig.add(hip);sphere(hip,graphite,0,0,0,.14,.15,.15);
+   const thigh=link(hip,shell,.43,.115);thigh.position.y=-.21;
+   const knee=new T.Group();knee.position.y=-.43;thigh.add(knee);sphere(knee,gold,0,0,.07,.035,.035,.025);
+   const shin=link(knee,pearl,.4,.09);shin.position.y=-.2;
+   const ankle=new T.Group();ankle.position.y=-.4;shin.add(ankle);
+   capsule(ankle,graphite,0,-.025,.055,.11,.075,.19);
+   joints[side<0?'ll':'rl']=hip;joints[side<0?'lk':'rk']=knee;
+  }
+  const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#7deaff';ctx.shadowBlur=14;ctx.fillText((window.names&&window.names[i])||names[i],128,43);
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(label),transparent:true,depthWrite:false}));sprite.scale.set(.8,.2,1);sprite.position.set(0,-.1,.08);root.add(sprite);
+  root.userData={...joints,head,rig,light,accent,phase:i*1.07,vel:{},target:{}};root.scale.setScalar(innerWidth<600?.56:.76);scene.add(root);return root;
  }
- const bots=Array.from({length:6},(_,i)=>makeBot(i));
- let raf=0,last=0,disposed=false;
- function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.62:.82))}
+ const bots=names.map((_,i)=>makeBot(i));
+ const damp=(obj,key,target,dt,k=18,d=7)=>{const ud=obj.userData;ud.vel[key]=(ud.vel[key]||0)+(target-obj[key])*k*dt;ud.vel[key]*=Math.exp(-d*dt);obj[key]+=ud.vel[key]*dt};
+ let last=0,raf=0;
+ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.56:.76))}
  addEventListener('resize',resize);
  function animate(ms){
-  raf=requestAnimationFrame(animate);if(ms-last<(innerWidth<700?45:30))return;last=ms;
-  const t=ms*.001, aspect=innerWidth/innerHeight, viewH=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z, viewW=viewH*aspect;
+  raf=requestAnimationFrame(animate);if(ms-last<(innerWidth<700?40:28))return;
+  const dt=Math.min(.05,(ms-last||16)/1000);last=ms;const t=ms*.001,viewH=2*Math.tan(T.MathUtils.degToRad(camera.fov/2))*camera.position.z,viewW=viewH*innerWidth/innerHeight;
   bots.forEach((bot,i)=>{
-   const data=window.bots&&window.bots[i], enabled=!window.use||window.use[i]!==0;
-   bot.visible=enabled;
-   if(!enabled)return;
-   const x=data&&Number.isFinite(data.x)?data.x/innerWidth:((i+.5)/6);
-   bot.position.x=(x-.5)*viewW;
-   bot.position.y=-viewH*.385+Math.sin(t*1.25+i*1.7)*.035;
-   const walk=data?Math.min(1,Math.abs(data.vx||0)*.02):0;
-   bot.userData.body.position.y=Math.sin(t*2.1+i)*.035;
-   bot.userData.head.rotation.y=Math.sin(t*.75+i*1.3)*.18;
-   bot.userData.head.rotation.z=Math.sin(t*1.1+i)*.035;
-   const pose=(t+i*1.55)%7.5;
-   const raise=pose<2.0?.55:pose<4.0?-.12:.08;
-   bot.userData.leftUpper.rotation.z=-.13-raise*.5+Math.sin(t*1.5+i)*.08;
-   bot.userData.rightUpper.rotation.z=.13+raise*.5+Math.sin(t*1.3+i*2)*.08;
-   bot.userData.leftUpper.rotation.x=Math.sin(t*2+i)*.12+walk*.35;
-   bot.userData.rightUpper.rotation.x=-Math.sin(t*2+i)*.12-walk*.35;
-   bot.userData.leftElbow.rotation.z=-.25+Math.sin(t*1.2+i)*.12;
-   bot.userData.rightElbow.rotation.z=.25+Math.cos(t*1.15+i)*.12;
-   bot.userData.leftLeg.rotation.x=Math.sin(t*2.2+i)*(.035+walk*.4);
-   bot.userData.rightLeg.rotation.x=-Math.sin(t*2.2+i)*(.035+walk*.4);
+   const data=window.bots&&window.bots[i],enabled=!window.use||window.use[i]!==0;bot.visible=enabled;if(!enabled)return;
+   const x=data&&Number.isFinite(data.x)?data.x/innerWidth:(i+.5)/6;
+   bot.position.x=(x-.5)*viewW;bot.position.y=-viewH*.385;
+   const moving=data?Math.min(1,Math.abs(data.vx||0)*.018):0,phase=t*2.05+bot.userData.phase;
+   const gait=Math.sin(phase)*moving, idle=Math.sin(t*.72+bot.userData.phase);
+   // Soft weight shift and spring-damped head/torso/joint response.
+   damp(bot.userData.rig.rotation,'z',Math.sin(phase*.5)*.045+idle*.018,dt,12,6);
+   damp(bot.userData.head.rotation,'y',Math.sin(t*.63+bot.userData.phase)*.22,dt,10,5);
+   damp(bot.userData.head.rotation,'z',Math.sin(t*.9+bot.userData.phase)*.035,dt,12,6);
+   damp(bot.userData.lu.rotation,'z',-.12+Math.sin(t*.8+bot.userData.phase)*.10,dt);
+   damp(bot.userData.ru.rotation,'z',.12+Math.sin(t*.75+bot.userData.phase+1)*.10,dt);
+   damp(bot.userData.lu.rotation,'x',.08+gait*.65,dt);damp(bot.userData.ru.rotation,'x',-.08-gait*.65,dt);
+   damp(bot.userData.le.rotation,'z',-.18+Math.max(0,Math.sin(phase))*.25,dt);
+   damp(bot.userData.re.rotation,'z',.18-Math.max(0,-Math.sin(phase))*.25,dt);
+   damp(bot.userData.lf.rotation,'x',-.12-gait*.25,dt);damp(bot.userData.rf.rotation,'x',-.12+gait*.25,dt);
+   damp(bot.userData.lw.rotation,'z',Math.sin(t*.8+i)*.08,dt);damp(bot.userData.rw.rotation,'z',Math.cos(t*.75+i)*.08,dt);
+   damp(bot.userData.ll.rotation,'x',gait*.58+Math.sin(phase)*.025,dt);damp(bot.userData.rl.rotation,'x',-gait*.58-Math.sin(phase)*.025,dt);
+   damp(bot.userData.lk.rotation,'x',Math.max(0,-gait)*.55,dt);damp(bot.userData.rk.rotation,'x',Math.max(0,gait)*.55,dt);
+   bot.userData.rig.position.y=Math.sin(t*1.7+bot.userData.phase)*.018+Math.abs(gait)*.025;
+   const pulse=1.55+.65*(.5+.5*Math.sin(t*2.3+i));bot.userData.light.emissiveIntensity=pulse;bot.userData.accent.emissiveIntensity=pulse*.55;
   });
   renderer.render(scene,camera);
  }
- window.KODEXHumanoid3D={scene,renderer,bots,dispose(){disposed=true;cancelAnimationFrame(raf);renderer.dispose();host.remove()}};
- window.KODEXHumanoid3D.enabled=true;animate(0);
+ window.KODEXHumanoid3D={scene,renderer,bots,dispose(){cancelAnimationFrame(raf);removeEventListener('resize',resize);renderer.dispose();host.remove()}};
+ animate(0);
 })();
 </script>
