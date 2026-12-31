@@ -1502,8 +1502,48 @@ aside#side{z-index:6}
   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1:1.35));renderer.setClearColor(0x050817,0);scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090d20,.025);camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,0,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x16112d,1.7));const a=new THREE.PointLight(0x78eaff,2.2,30);a.position.set(-5,5,7);scene.add(a);const b=new THREE.PointLight(0xff6fc8,2,30);b.position.set(5,-3,4);scene.add(b);build(active);resize();$('k3dStatus').textContent='LIVE 3D · WEBGL'}catch(e){$('k3dStatus').textContent='WEBGL NOT AVAILABLE';console.error('KODEX 3D Lab:',e)}
  }
  function resize(){if(!renderer)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
- function animate(ms){if(!running||!renderer)return;raf=requestAnimationFrame(animate);if(ms-last<(mobile?42:24))return;last=ms;const t=ms*.001;if(!reduce){if(world){world.rotation.y=rotY+Math.sin(t*.18)*.04;world.rotation.x=rotX+Math.sin(t*.14)*.025;world.traverse(o=>{if(o.userData.spin){o.rotation.y+=.006;o.rotation.x+=.002}if(o.userData.pulse)o.scale.setScalar(1+.08*Math.sin(t*2));if(o.userData.float!==undefined)o.position.y=o.userData.baseY+Math.sin(t+o.userData.float)*.16;if(o.userData.orbit){const q=o.userData.orbit;o.position.set(Math.cos(t*.7+q.phase)*q.r,Math.sin(t*.9+q.phase)*q.y,Math.sin(t*.7+q.phase)*2)}if(o.userData.mesh&&active==='mesh'){const a=o.geometry.attributes.position,base=o.userData.basePositions;if(base){for(let i=0;i<a.count;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2],v=1+.035*Math.sin(t*2+x*3+y*2);a.setXYZ(i,x*v,y*v,z*v)}a.needsUpdate=true}}if(o.userData.rain){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-o.userData.vel[i]*.025;if(y< -3)y=5;a.setY(i,y)}a.needsUpdate=true;o.userData.bolt.visible=Math.sin(t*.8)>.97}});if(world.userData.arm){world.userData.arm.rotation.z=Math.sin(t*1.1)*.55;world.userData.fore.rotation.z=Math.cos(t*1.35)*.5;world.userData.claw.rotation.y=Math.sin(t*1.7)*.5}if(world.userData.rain){const a=world.userData.rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-world.userData.vel[i]*.025;if(y< -3)y=5;a.setY(i,y)}a.needsUpdate=true;world.userData.bolt.visible=Math.sin(t*.8)> .97}if(active==='mesh'&&world.userData.nodes){world.userData.nodes.children.forEach(n=>{const b=n.userData.base;n.position.copy(b).multiplyScalar(1+.07*Math.sin(t*1.7+b.x*2))})}}
-  camera.position.x+=(rotY*.55-camera.position.x)*.025;camera.position.y+=(-rotX*.55-camera.position.y)*.025;camera.position.z+=(10/zoom-camera.position.z)*.04;camera.lookAt(0,0,0);renderer.render(scene,camera)}
+ function animate(ms){
+  if(!running||!renderer)return;
+  raf=requestAnimationFrame(animate);
+  if(ms-last<(mobile?42:24))return;
+  last=ms;
+  const t=ms*.001;
+  if(!reduce&&world){
+   world.rotation.y=rotY+Math.sin(t*.18)*.04;
+   world.rotation.x=rotX+Math.sin(t*.14)*.025;
+   world.traverse(o=>{
+    if(o.userData.spin){o.rotation.y+=.006;o.rotation.x+=.002}
+    if(o.userData.pulse)o.scale.setScalar(1+.08*Math.sin(t*2));
+    if(o.userData.float!==undefined){
+     if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;
+     o.position.y=o.userData.baseY+Math.sin(t+o.userData.float)*.16;
+    }
+    if(o.userData.orbit){
+     const q=o.userData.orbit;
+     o.position.set(Math.cos(t*.7+q.phase)*q.r,Math.sin(t*.9+q.phase)*q.y,Math.sin(t*.7+q.phase)*2);
+    }
+    if(o.userData.mesh&&active==='mesh'){
+     const a=o.geometry.attributes.position,base=o.userData.basePositions;
+     if(base){for(let i=0;i<a.count;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2],v=1+.035*Math.sin(t*2+x*3+y*2);a.setXYZ(i,x*v,y*v,z*v)}a.needsUpdate=true}
+    }
+    if(o.userData.rain){
+     const a=o.geometry.attributes.position;
+     for(let i=0;i<a.count;i++){let y=a.getY(i)-o.userData.vel[i]*.025;if(y< -3)y=5;a.setY(i,y)}
+     a.needsUpdate=true;
+     if(o.userData.bolt)o.userData.bolt.visible=Math.sin(t*.8)>.97;
+    }
+    if(o.userData.arm)o.rotation.z=Math.sin(t*1.1)*.55;
+    if(o.userData.fore)o.rotation.z=Math.cos(t*1.35)*.5;
+    if(o.userData.claw)o.rotation.y=Math.sin(t*1.7)*.5;
+    if(o.userData.nodes)o.children.forEach(n=>{const base=n.userData.base;if(base)n.position.copy(base).multiplyScalar(1+.07*Math.sin(t*1.7+base.x*2))});
+   });
+  }
+  camera.position.x+=(rotY*.55-camera.position.x)*.025;
+  camera.position.y+=(-rotX*.55-camera.position.y)*.025;
+  camera.position.z+=(10/zoom-camera.position.z)*.04;
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+ }
  function open(){root.hidden=false;if(!renderer)init();resize();running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(animate)}
  function close(){running=false;cancelAnimationFrame(raf);root.hidden=true}
  function choose(id){active=id;document.querySelectorAll('.k3d-choice').forEach(b=>b.classList.toggle('active',b.dataset.world===id));$('k3dName').textContent=names[id];rotX=rotY=0;zoom=1;if(scene)build(id)}
