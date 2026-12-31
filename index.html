@@ -1848,10 +1848,7 @@ canvas#c{z-index:4!important}
   const dt=Math.min(.05,(ms-last||16)/1000);last=ms;const t=ms*.001,viewH=2*Math.tan(T.MathUtils.degToRad(camera.fov/2))*camera.position.z,viewW=viewH*innerWidth/innerHeight;
   bots.forEach((bot,i)=>{
    const data=window.bots&&window.bots[i],enabled=!window.use||window.use[i]!==0;bot.visible=enabled;if(!enabled)return;
-   const x=data&&Number.isFinite(data.x)?data.x/innerWidth:(i+.5)/6;
-   bot.position.x=(x-.5)*viewW;
-   bot.position.y=data&&Number.isFinite(data.y)?(.5-data.y/innerHeight)*viewH+viewH*.12:-viewH*.17;
-   const moving=0,phase=bot.userData.phase;
+   // Arrange all six seats evenly; ignore stale 2D canvas coordinates.\n   const edge=Math.min(1.05,viewW*.12),usable=Math.max(1,viewW-edge*2);\n   bot.position.x=-viewW/2+edge+(usable*(i+.5)/6);\n   bot.position.y=-viewH*.16;\n   const moving=0,phase=bot.userData.phase;
    const gait=Math.sin(phase)*moving, idle=Math.sin(t*.72+bot.userData.phase);
    // Soft weight shift and spring-damped head/torso/joint response.
    bot.userData.rig.rotation.z=0;
