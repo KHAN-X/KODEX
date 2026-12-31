@@ -1778,10 +1778,10 @@ canvas#c{z-index:4!important}
   }else{
    // Hoodie bot and Shadow cat bot share articulated streetwear proportions.
    const cloth=hoodie, headMat=visor, eyeMat=light;
-   capsule(rig,cloth,0,1.02,0,.47,.68,.34);
-   capsule(rig,cloth,0,.48,0,.38,.38,.3);
+   // One continuous padded torso shell; remove stacked torso seam.
+   capsule(rig,cloth,0,.91,0,.49,.91,.37);
    const pocket=new T.Mesh(new T.BoxGeometry(.43,.2,.045),variant===0?hoodie:blackCloth);pocket.position.set(0,.96,.29);rig.add(pocket);
-   const neck=link(rig,joint,.18,.09);neck.position.set(0,1.55,0);
+   const neck=link(rig,cloth,.2,.12);neck.position.set(0,1.61,0);sphere(rig,cloth,0,1.57,0,.25,.16,.24);
    head=new T.Group();head.position.set(0,1.94,0);rig.add(head);
    sphere(head,headMat,0,0,0,.48,.49,.4);
    if(variant===0){
@@ -1799,11 +1799,11 @@ canvas#c{z-index:4!important}
    }
    for(const side of [-1,1]){
     const shoulder=new T.Group();shoulder.position.set(side*.4,1.42,0);rig.add(shoulder);
-    sphere(shoulder,cloth,0,0,0,.17,.18,.17);
-    const upper=link(shoulder,cloth,.42,.115);upper.position.y=-.2;
-    const elbow=new T.Group();elbow.position.y=-.42;upper.add(elbow);sphere(elbow,joint,0,0,0,.1,.1,.1);
-    const fore=link(elbow,cloth,.34,.105);fore.position.y=-.17;
-    const wrist=new T.Group();wrist.position.y=-.34;fore.add(wrist);sphere(wrist,blackCloth,0,-.05,.02,.13,.13,.11);
+    sphere(shoulder,cloth,0,-.015,0,.22,.24,.21);
+    const upper=link(shoulder,cloth,.44,.15);upper.position.y=-.22;
+    const elbow=new T.Group();elbow.position.y=-.44;upper.add(elbow);sphere(elbow,cloth,0,0,0,.145,.15,.14);
+    const fore=link(elbow,cloth,.37,.135);fore.position.y=-.185;
+    const wrist=new T.Group();wrist.position.y=-.37;fore.add(wrist);sphere(wrist,cloth,0,-.045,.02,.145,.14,.13);
     for(let f=0;f<4;f++){const finger=link(wrist,blackCloth,.1,.022);finger.position.set((f-1.5)*.045,-.14,.02)}
     joints[side<0?'lu':'ru']=upper;joints[side<0?'le':'re']=elbow;joints[side<0?'lf':'rf']=fore;joints[side<0?'lw':'rw']=wrist;
    }
@@ -1811,36 +1811,37 @@ canvas#c{z-index:4!important}
   // Shared planted legs and sneaker-like feet keep the characters grounded.
   for(const side of [-1,1]){
    // Fixed seated posture: thighs extend forward from the seat, shins angle down to the footrest.
-   const hip=new T.Group();hip.position.set(side*.19,.57,.02);hip.rotation.x=-1.12;rig.add(hip);sphere(hip,blackCloth,0,0,0,.15,.16,.15);
-   const thigh=link(hip,blackCloth,.48,.145);thigh.position.y=-.24;
-   const knee=new T.Group();knee.position.y=-.48;knee.rotation.x=1.95;thigh.add(knee);sphere(knee,joint,0,0,.05,.105,.105,.105);
-   const shin=link(knee,blackCloth,.38,.12);shin.position.y=-.19;
+   const hip=new T.Group();hip.position.set(side*.19,.58,.02);hip.rotation.x=-1.08;rig.add(hip);sphere(hip,blackCloth,0,0,0,.15,.16,.15);
+   const thigh=link(hip,blackCloth,.5,.16);thigh.position.y=-.25;
+   const knee=new T.Group();knee.position.y=-.5;knee.rotation.x=1.82;thigh.add(knee);sphere(knee,blackCloth,0,0,.05,.14,.14,.14);
+   const shin=link(knee,blackCloth,.37,.135);shin.position.y=-.185;
    const ankle=new T.Group();ankle.position.y=-.38;shin.add(ankle);
-   capsule(ankle,blackCloth,0,-.04,.1,.16,.1,.24);
+   capsule(ankle,blackCloth,0,-.04,.1,.18,.12,.26);
    joints[side<0?'ll':'rl']=hip;joints[side<0?'lk':'rk']=knee;
   }
   // Individual futuristic command pod: padded seat, backrest and illuminated hover-ring.
   const pod=new T.Group();root.add(pod);
-  const podShell=new T.MeshStandardMaterial({color:0x182638,metalness:.82,roughness:.24,emissive:0x071727,emissiveIntensity:.55});
-  const podPad=new T.MeshPhysicalMaterial({color:0x26394d,metalness:.38,roughness:.38,clearcoat:.85});
+  const podShell=new T.MeshStandardMaterial({color:0x263b52,metalness:.78,roughness:.27,emissive:0x0a1b2d,emissiveIntensity:.7});
+  const podPad=new T.MeshPhysicalMaterial({color:0x354c63,metalness:.28,roughness:.42,clearcoat:.9});
   const podGlow=new T.MeshStandardMaterial({color:0x72eaff,emissive:0x39cfff,emissiveIntensity:2.2,metalness:.35,roughness:.2});
-  const seat=new T.Mesh(new T.BoxGeometry(1.08,.2,.82),podPad);seat.position.set(0,.43,.04);pod.add(seat);
-  const back=new T.Mesh(new T.BoxGeometry(1.02,1.18,.2),podShell);back.position.set(0,1.08,-.57);back.rotation.x=-.1;pod.add(back);
-  const backPad=new T.Mesh(new T.BoxGeometry(.78,.88,.065),podPad);backPad.position.set(0,1.1,-.455);backPad.rotation.x=-.1;pod.add(backPad);
-  for(const side of [-1,1]){const armrest=new T.Mesh(new T.BoxGeometry(.13,.12,.48),podShell);armrest.position.set(side*.48,.76,-.08);pod.add(armrest);const rail=new T.Mesh(new T.BoxGeometry(.025,.035,.38),podGlow);rail.position.set(side*.48,.83,-.08);pod.add(rail)}
+  const seat=new T.Mesh(new T.BoxGeometry(1.34,.22,.94),podPad);seat.position.set(0,.5,.12);pod.add(seat);
+  const back=new T.Mesh(new T.BoxGeometry(1.22,1.42,.22),podShell);back.position.set(0,1.12,-.43);back.rotation.x=-.08;pod.add(back);
+  const backPad=new T.Mesh(new T.BoxGeometry(.94,1.12,.075),podPad);backPad.position.set(0,1.14,-.305);backPad.rotation.x=-.08;pod.add(backPad);
+  for(const side of [-1,1]){const support=new T.Mesh(new T.BoxGeometry(.12,.42,.14),podShell);support.position.set(side*.62,.68,.16);pod.add(support);const armrest=new T.Mesh(new T.BoxGeometry(.2,.16,.68),podShell);armrest.position.set(side*.62,.9,.18);pod.add(armrest);const rail=new T.Mesh(new T.BoxGeometry(.035,.045,.54),podGlow);rail.position.set(side*.62,.99,.18);pod.add(rail)}
   const pedestal=new T.Mesh(new T.CylinderGeometry(.25,.34,.22,32),podShell);pedestal.position.set(0,.25,-.12);pod.add(pedestal);
   const ring=new T.Mesh(new T.TorusGeometry(.48,.035,10,48),podGlow);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,-.12);pod.add(ring);
-  const footGlow=new T.Mesh(new T.CylinderGeometry(.34,.42,.035,32),podGlow);footGlow.position.set(0,.08,-.12);pod.add(footGlow);
+  const headrest=new T.Mesh(new T.BoxGeometry(.72,.28,.18),podPad);headrest.position.set(0,1.82,-.28);pod.add(headrest);
+   const footGlow=new T.Mesh(new T.CylinderGeometry(.34,.42,.035,32),podGlow);footGlow.position.set(0,.08,-.12);pod.add(footGlow);
    const footBar=new T.Mesh(new T.BoxGeometry(.72,.09,.2),podShell);footBar.position.set(0,.2,.48);pod.add(footBar);
    const sideFrame=new T.Mesh(new T.BoxGeometry(.09,.72,.12),podShell);for(const side of [-1,1]){const frame=sideFrame.clone();frame.position.set(side*.53,.72,-.12);pod.add(frame);}
   const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#7deaff';ctx.shadowBlur=14;ctx.fillText((window.names&&window.names[i])||names[i],128,43);
   const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(label),transparent:true,depthWrite:false}));sprite.scale.set(.8,.2,1);sprite.position.set(0,-.1,.08);root.add(sprite);
-  root.userData={...joints,head,rig,light,accent,phase:i*1.07,variant};root.scale.setScalar(innerWidth<600?.43:.58);scene.add(root);return root;
+  root.userData={...joints,head,rig,light,accent,phase:i*1.07,variant};root.scale.setScalar(innerWidth<600?.36:.52);scene.add(root);return root;
  }
  const bots=names.map((_,i)=>makeBot(i));
  const dampVelocity=new WeakMap();const damp=(obj,key,target,dt,k=18,d=7)=>{let vel=dampVelocity.get(obj);if(!vel){vel={};dampVelocity.set(obj,vel)}vel[key]=(vel[key]||0)+(target-obj[key])*k*dt;vel[key]*=Math.exp(-d*dt);obj[key]+=vel[key]*dt};
  let last=0,raf=0;
- function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.43:.58))}
+ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.36:.52))}
  addEventListener('resize',resize);
  function animate(ms){
   raf=requestAnimationFrame(animate);if(ms-last<(innerWidth<700?40:28))return;
@@ -1849,7 +1850,7 @@ canvas#c{z-index:4!important}
    const data=window.bots&&window.bots[i],enabled=!window.use||window.use[i]!==0;bot.visible=enabled;if(!enabled)return;
    const x=data&&Number.isFinite(data.x)?data.x/innerWidth:(i+.5)/6;
    bot.position.x=(x-.5)*viewW;
-   bot.position.y=data&&Number.isFinite(data.y)?(.5-data.y/innerHeight)*viewH:-viewH*.29;
+   bot.position.y=data&&Number.isFinite(data.y)?(.5-data.y/innerHeight)*viewH+viewH*.12:-viewH*.17;
    const moving=0,phase=bot.userData.phase;
    const gait=Math.sin(phase)*moving, idle=Math.sin(t*.72+bot.userData.phase);
    // Soft weight shift and spring-damped head/torso/joint response.
