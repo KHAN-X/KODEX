@@ -49,6 +49,24 @@ canvas#c{position:relative;z-index:1}
 #kodex3dLab{opacity:.08!important;z-index:0!important;mix-blend-mode:screen!important}
 #dock,#vdock,#player{z-index:3}
 @media(max-width:760px){#world3d{opacity:.06!important}#archiveFallback{opacity:.08!important}}
+/* Responsive visual repair */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+canvas#c{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;display:block!important;z-index:2!important}
+#world3d,#archiveFallback,#worldFx,#worldHud{display:none!important}
+#kodex3dLab{z-index:1!important;opacity:.10!important;pointer-events:none!important}
+#kodex3dLab[hidden]{display:none!important}
+#menu{width:42px!important;height:42px!important;padding:8px!important;gap:4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
+#menu i{display:block!important;width:17px!important;height:2px!important;border-radius:4px!important;margin:0!important}
+details{overflow:hidden!important;margin:10px 0!important;border:1px solid #ffffff35!important;background:linear-gradient(145deg,#ffffff18,#080b2538)!important;box-shadow:0 8px 24px #0002!important}
+details>summary{display:flex;align-items:center;min-height:42px;padding:11px 13px!important;background:#ffffff0c!important}
+details[open]>summary{border-bottom:1px solid #ffffff24!important;background:#ffffff18!important}
+details>.in{display:flex!important;flex-direction:column!important;gap:10px!important;padding:13px!important;margin:0 8px 9px!important;border:1px solid #ffffff20!important;border-top:0!important;border-radius:0 0 12px 12px!important;background:#080d25a8!important}
+details:not([open])>.in{display:none!important}
+details>.in>h3{font-size:12px!important;letter-spacing:.04em!important;margin:7px 0 2px!important}
+.textArtTool{display:flex;flex-direction:column;gap:8px;padding:12px;margin-top:10px;border:1px solid #76eaff40;border-radius:12px;background:#101b36}
+.textArtTool h3{margin:0!important}
+#toast{z-index:20!important}#dock,#vdock,#player{z-index:4!important}
+@media(max-width:760px){#kodex3dLab{opacity:.07!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -82,7 +100,6 @@ canvas#c{position:relative;z-index:1}
   <h3>🎓 Fun and learn</h3><div class="row"><button id="teach">Robot teacher: off</button><button id="puzzle">🧩 Puzzle game</button></div>
   <h3>🗂 My project</h3><div class="row"><button id="keep">💾 Save project</button><button id="open">📂 Open saved</button></div>
   <h3>⚙ Language and speed</h3><div class="row"><button id="lang">বাংলা</button><button id="lite">🪶 Lite mode: off</button></div><h3>Printer speed</h3><input type="range" id="speed" min="0.5" max="3" step="0.25" value="1">
-  <h3>📖 Guide</h3><p id="guide">1. Choose a photo. 2. Watch the printer. 3. Pinch to zoom and see the code. 4. Use Studio to restyle, save or share.</p>
   <h3>💻 Get the code</h3><div class="row" id="codes"></div><div class="row" style="margin-top:6px"><button id="copy">📋 Copy</button><button id="dl">⬇ Download</button></div><textarea id="out" readonly rows="6" placeholder="Pick HTML, SVG, JavaScript, Python or Text"></textarea>
   <h3>💌 Card and poster</h3><div class="row" id="occ"></div><input type="text" id="title" value="Happy New Year 2027"><input type="text" id="who" placeholder="Name"><input type="text" id="msg" placeholder="Your message"><input type="text" id="qr" placeholder="QR code link (optional)"><div class="row" id="sizes"></div><button id="make" style="width:100%;margin-top:8px">✨ Make card</button>
   <h3>↔ Before / after</h3><button id="cmp">Compare: off</button><input type="range" id="split" min="0" max="100" value="50">
@@ -425,8 +442,8 @@ function logo(x,y){
   g.restore();
 }
 
-function frame(ms){
-  requestAnimationFrame(frame);now=ms/1000;waves=waves.filter(w=>now-w.t<1.6);
+let kodexFrameLast=0;const kodexMobile=matchMedia('(max-width:760px)').matches;
+function frame(ms){requestAnimationFrame(frame);if(kodexMobile&&ms-kodexFrameLast<50)return;kodexFrameLast=ms;now=ms/1000;waves=waves.filter(w=>now-w.t<1.6);
   backdrop();g.textBaseline='middle';
   const v=(img||vid)&&cols?view():null;
   if(state==='video')videoFrame(v);
@@ -983,7 +1000,7 @@ const t2=setTheme;setTheme=n=>{t2(n);if(n==='Pure white')document.documentElemen
 // ---- sidebar extras: WhatsApp text picture, and design from words ----
 const extra=(t,html)=>{const d=document.createElement('details');d.innerHTML=`<summary>${t}</summary><div class="in">${html}</div>`;$('fopen').after(d)};
 extra('🪄 Design from your words','<input type="text" id="wish" placeholder="red heart and name Mitu / নীল আকাশে চাঁদ"><button id="dream">🤖 Robots, build it</button>');
-extra('📝 Copy as text art','<h3>Width</h3><input type="range" id="tw" min="18" max="40" value="28"><label><input type="checkbox" id="darkchat" checked> My chat is in dark mode</label><button id="wcopy">📋 Copy text picture</button><textarea id="wout" rows="10" readonly></textarea>');
+(()=>{const d=[...$('side').querySelectorAll('details')].find(x=>x.querySelector('summary')?.textContent.includes('Get the code'));if(!d)return;const p=document.createElement('div');p.className='textArtTool';p.innerHTML='<h3>📝 Copy as text art</h3><label>Width</label><input type="range" id="tw" min="18" max="40" value="28"><label><input type="checkbox" id="darkchat" checked> My chat is in dark mode</label><button id="wcopy">📋 Copy text picture</button><textarea id="wout" rows="10" readonly></textarea>';d.querySelector('.in').append(p)})();
 function braille(){
   const W2=+$('tw').value*2,H2=Math.round(img.height/img.width*W2/4)*4,m=mk(W2,H2),x=m.getContext('2d');x.drawImage(img,0,0,W2,H2);
   const p=x.getImageData(0,0,W2,H2).data;clarify(p,W2,H2);const dark=$('darkchat').checked;
@@ -1636,23 +1653,19 @@ aside#side{z-index:6}
  if(!wrap||!normal||!window.KODEX3DTheme)return;
  const original=typeof setTheme==='function'?setTheme:(window.setTheme||(()=>{}));
  const paletteFor=n=>{
-  const p=typeof THEMES!=='undefined'?THEMES[n]:null;
-  if(!p)return;
+  const p=typeof THEMES!=='undefined'?THEMES[n]:null;if(!p)return;
   const root=document.documentElement.style;
-  root.setProperty('--ac',p[2]);
-  root.setProperty('--panel',p[0]+'ee');
-  root.setProperty('--surface',p[0]);
-  root.setProperty('--ink','#fff');
-  root.setProperty('--muted',p[1]);
+  root.setProperty('--ac',p[2]);root.setProperty('--panel',p[0]+'ed');root.setProperty('--surface',p[0]);root.setProperty('--ink','#fff');root.setProperty('--muted',p[1]);
   document.body.style.background=p[0];
-  document.querySelectorAll('button,.btn').forEach(x=>x.style.borderColor=p[2]+'88');
+  document.querySelectorAll('aside,details,details>.in,details>summary').forEach(x=>{x.style.setProperty('--theme-accent',p[2]);x.style.borderColor=p[2]+'55'});
+  document.querySelectorAll('button,.btn').forEach(x=>{x.style.borderColor=p[2]+'88';x.style.setProperty('--theme-accent',p[2])});
+  document.querySelectorAll('#side h3,#side summary').forEach(x=>x.style.color=p[2]);
  };
  const names=new Set(defs.map(d=>d[0]));
  // Normal theme buttons always deactivate the 3D layer without replacing the original theme handler.
  [...normal.querySelectorAll('button')].forEach(b=>b.addEventListener('click',()=>{
-  window.KODEX3DTheme.deactivate();
-  [...wrap.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
-  try{localStorage.setItem('kodex-theme',b.textContent)}catch(e){}
+  window.KODEX3DTheme.deactivate();[...wrap.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
+  paletteFor(b.textContent.trim());try{localStorage.setItem('kodex-theme',b.textContent.trim())}catch(e){}
  }));
  defs.forEach(([label,id,palette])=>{
   if(typeof THEMES!=='undefined')THEMES[label]=palette;
