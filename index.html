@@ -1296,7 +1296,7 @@ aside#side{z-index:6}
    shard.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
    shard.userData={phase:a,speed:.18+i*.035};world.add(shard);crystals.push(shard);
   }
-  const count=mobile?190:520,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+  const count=mobile?105:260,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
   for(let i=0;i<count;i++){
    positions[i*3]=(Math.random()-.5)*19;
    positions[i*3+1]=(Math.random()-.5)*11;
@@ -1712,13 +1712,13 @@ aside#side{z-index:6}
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0,0);host.appendChild(renderer.domElement);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,0,15);
- scene.add(new T.HemisphereLight(0xd8eeff,0x11182d,2.2));
+ scene.add(new T.HemisphereLight(0xe5f4ff,0x20243b,1.75));
  const key=new T.DirectionalLight(0xffffff,2.3);key.position.set(-4,7,9);scene.add(key);
- const rim=new T.PointLight(0x62dcff,2.7,20);rim.position.set(4,3,5);scene.add(rim);
- const goldLight=new T.PointLight(0xffbd63,2.1,17);goldLight.position.set(-4,-1,5);scene.add(goldLight);
+ const rim=new T.PointLight(0x7deaff,1.65,18);rim.position.set(4,3,5);scene.add(rim);
+ const goldLight=new T.PointLight(0xffc978,1.35,15);goldLight.position.set(-4,-1,5);scene.add(goldLight);
  const mat=(c,m=.7,r=.25,e=0)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e,emissiveIntensity:e?1.15:0});
- const shell=mat(0xb9d2e4,.88,.2), pearl=mat(0xe4edf4,.72,.22), graphite=mat(0x101b2b,.86,.25), joint=mat(0x35465c,.8,.27), face=mat(0x9eb8cb,.8,.24), black=mat(0x07111d,.45,.12);
- const gold=new T.MeshStandardMaterial({color:0xffc66d,metalness:.8,roughness:.18,emissive:0xff9c32,emissiveIntensity:2.2});
+ const shell=mat(0xc7d9e8,.78,.27), pearl=mat(0xe5f0f7,.68,.28), graphite=mat(0x26384b,.72,.3), joint=mat(0x52677a,.68,.32), face=mat(0xc3d9e8,.62,.3), black=mat(0x07111d,.4,.18);
+ const gold=new T.MeshStandardMaterial({color:0xffd18a,metalness:.68,roughness:.28,emissive:0xffb34d,emissiveIntensity:1.35});
  const sphere=(p,m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(new T.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
  const capsule=(p,m,x,y,z,rx,ry,rz)=>sphere(p,m,x,y,z,rx,ry,rz);
  const link=(p,m,len,rad)=>{const g=new T.Group();p.add(g);const mid=Math.max(.02,len-2*rad);const o=new T.Mesh(new T.CylinderGeometry(rad,rad,mid,12,1),m);o.position.y=-len/2;o.rotation.z=Math.PI;g.add(o);sphere(g,m,0,-rad,0,rad,rad,rad);sphere(g,m,0,-(len-rad),0,rad,rad,rad);return g};
@@ -1727,10 +1727,10 @@ aside#side{z-index:6}
  const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'];
  function makeBot(i){
   const root=new T.Group(), rig=new T.Group();root.add(rig);
-  const accent=mat(colors[i],.55,.2,colors[i]), light=new T.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:2.0,metalness:.3,roughness:.18});
+  const accent=mat(colors[i],.55,.2,colors[i]), light=new T.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:3.0,metalness:.22,roughness:.24});
   // Human-like silhouette: shaped torso, waist, pelvis, neck and softly sculpted face.
-  capsule(rig,graphite,0,1.17,0,.34,.49,.22);
-  capsule(rig,shell,0,1.18,.11,.31,.43,.19);
+  capsule(rig,shell,0,1.18,.045,.345,.49,.235);
+  capsule(rig,pearl,0,1.19,.13,.302,.425,.17);
   capsule(rig,graphite,0,.58,0,.23,.25,.18);
   capsule(rig,pearl,0,.38,0,.31,.19,.2);
   sphere(rig,gold,0,.83,.29,.045,.045,.025);
@@ -1741,13 +1741,13 @@ aside#side{z-index:6}
   }
   line(rig,[[-.1,.58,.18],[0,.72,.25],[.1,.58,.18]],gold,.012);
   const neck=link(rig,shell,.19,.085);neck.position.set(0,1.54,0);
-  const head=new T.Group();head.position.set(0,1.78,0);rig.add(head);
-  capsule(head,face,0,0,0,.265,.32,.235);
+  const head=new T.Group();head.position.set(0,1.78,0);head.scale.setScalar(1.13);rig.add(head);
+  capsule(head,face,0,0,0,.292,.345,.25);
   capsule(head,pearl,0,-.09,.13,.225,.205,.16);
   // Face plate, expressive luminous eyes, nose bridge and subtle mouth grille.
   capsule(head,black,0,.015,.205,.225,.115,.075);
   for(const x of [-.095,.095]){
-   sphere(head,light,x,.02,.27,.052,.036,.022);
+   sphere(head,light,x,.025,.285,.061,.045,.026);
    sphere(head,pearl,x,.025,.29,.012,.012,.009);
    line(head,[[x*.7,.1,.265],[x*1.15,.12,.245]],gold,.009);
   }
@@ -1790,12 +1790,12 @@ aside#side{z-index:6}
   }
   const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#7deaff';ctx.shadowBlur=14;ctx.fillText((window.names&&window.names[i])||names[i],128,43);
   const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(label),transparent:true,depthWrite:false}));sprite.scale.set(.8,.2,1);sprite.position.set(0,-.1,.08);root.add(sprite);
-  root.userData={...joints,head,rig,light,accent,phase:i*1.07,vel:{},target:{}};root.scale.setScalar(innerWidth<600?.56:.76);scene.add(root);return root;
+  root.userData={...joints,head,rig,light,accent,phase:i*1.07,vel:{},target:{}};root.scale.setScalar(innerWidth<600?.43:.58);scene.add(root);return root;
  }
  const bots=names.map((_,i)=>makeBot(i));
  const dampVelocity=new WeakMap();const damp=(obj,key,target,dt,k=18,d=7)=>{let vel=dampVelocity.get(obj);if(!vel){vel={};dampVelocity.set(obj,vel)}vel[key]=(vel[key]||0)+(target-obj[key])*k*dt;vel[key]*=Math.exp(-d*dt);obj[key]+=vel[key]*dt};
  let last=0,raf=0;
- function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.56:.76))}
+ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();bots.forEach(b=>b.scale.setScalar(innerWidth<600?.43:.58))}
  addEventListener('resize',resize);
  function animate(ms){
   raf=requestAnimationFrame(animate);if(ms-last<(innerWidth<700?40:28))return;
@@ -1820,7 +1820,7 @@ aside#side{z-index:6}
    damp(bot.userData.ll.rotation,'x',gait*.58+Math.sin(phase)*.025,dt);damp(bot.userData.rl.rotation,'x',-gait*.58-Math.sin(phase)*.025,dt);
    damp(bot.userData.lk.rotation,'x',Math.max(0,-gait)*.55,dt);damp(bot.userData.rk.rotation,'x',Math.max(0,gait)*.55,dt);
    bot.userData.rig.position.y=Math.sin(t*1.7+bot.userData.phase)*.018+Math.abs(gait)*.025;
-   const pulse=1.55+.65*(.5+.5*Math.sin(t*2.3+i));bot.userData.light.emissiveIntensity=pulse;bot.userData.accent.emissiveIntensity=pulse*.55;
+   const pulse=2.65+.5*(.5+.5*Math.sin(t*1.45+i));bot.userData.light.emissiveIntensity=pulse;bot.userData.accent.emissiveIntensity=pulse*.55;
   });
   renderer.render(scene,camera);
  }
