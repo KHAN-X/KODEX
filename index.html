@@ -1746,7 +1746,7 @@ canvas#c{z-index:4!important}
   const soft=new T.MeshPhysicalMaterial({color:0xbdf6ed,metalness:0,roughness:.82,clearcoat:.12,clearcoatRoughness:.65});
   const visor=new T.MeshPhysicalMaterial({color:0x02050b,metalness:.62,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
   const pink=new T.MeshStandardMaterial({color:0x8feaff,emissive:0x39cfff,emissiveIntensity:2.1,metalness:.55,roughness:.18});
-  const white=new T.MeshStandardMaterial({color:0x101722,metalness:.86,roughness:.24});
+  const white=new T.MeshStandardMaterial({color:0x05080e,metalness:.82,roughness:.24});
   const joints={};
   let head; // shared reference for both robot silhouettes and the animation rig
   const makeHeart=(parent)=>{
@@ -1811,12 +1811,13 @@ canvas#c{z-index:4!important}
   }
   // Shared planted legs and sneaker-like feet keep the characters grounded.
   for(const side of [-1,1]){
-   const hip=new T.Group();hip.position.set(side*.19,.62,-.02);hip.rotation.x=-1.25;rig.add(hip);sphere(hip,blackCloth,0,0,0,.15,.16,.15);
-   const thigh=link(hip,variant===1?soft:(variant===0?blackCloth:blackCloth),.4,.13);thigh.position.y=-.2;
-   const knee=new T.Group();knee.position.y=-.4;knee.rotation.x=1.35;thigh.add(knee);sphere(knee,joint,0,0,.05,.1,.1,.1);
-   const shin=link(knee,variant===1?soft:blackCloth,.36,.105);shin.position.y=-.18;
-   const ankle=new T.Group();ankle.position.y=-.36;shin.add(ankle);
-   capsule(ankle,white,0,-.04,.1,.16,.1,.24);
+   // Fixed seated posture: thighs extend forward from the seat, shins angle down to the footrest.
+   const hip=new T.Group();hip.position.set(side*.19,.57,.02);hip.rotation.x=-1.48;rig.add(hip);sphere(hip,blackCloth,0,0,0,.15,.16,.15);
+   const thigh=link(hip,blackCloth,.42,.135);thigh.position.y=-.21;
+   const knee=new T.Group();knee.position.y=-.42;knee.rotation.x=1.52;thigh.add(knee);sphere(knee,joint,0,0,.05,.105,.105,.105);
+   const shin=link(knee,blackCloth,.34,.11);shin.position.y=-.17;
+   const ankle=new T.Group();ankle.position.y=-.34;shin.add(ankle);
+   capsule(ankle,blackCloth,0,-.04,.1,.16,.1,.24);
    joints[side<0?'ll':'rl']=hip;joints[side<0?'lk':'rk']=knee;
   }
   // Individual futuristic command pod: padded seat, backrest and illuminated hover-ring.
@@ -1824,9 +1825,9 @@ canvas#c{z-index:4!important}
   const podShell=new T.MeshStandardMaterial({color:0x080d18,metalness:.9,roughness:.22});
   const podPad=new T.MeshPhysicalMaterial({color:0x151d2a,metalness:.48,roughness:.34,clearcoat:.7});
   const podGlow=new T.MeshStandardMaterial({color:0x72eaff,emissive:0x39cfff,emissiveIntensity:2.2,metalness:.35,roughness:.2});
-  const seat=new T.Mesh(new T.BoxGeometry(.88,.16,.62),podPad);seat.position.set(0,.56,-.12);pod.add(seat);
-  const back=new T.Mesh(new T.BoxGeometry(.78,.82,.16),podShell);back.position.set(0,1.02,-.48);back.rotation.x=-.12;pod.add(back);
-  const backPad=new T.Mesh(new T.BoxGeometry(.62,.62,.045),podPad);backPad.position.set(0,1.05,-.385);backPad.rotation.x=-.12;pod.add(backPad);
+  const seat=new T.Mesh(new T.BoxGeometry(.96,.18,.72),podPad);seat.position.set(0,.48,-.02);pod.add(seat);
+  const back=new T.Mesh(new T.BoxGeometry(.84,.94,.18),podShell);back.position.set(0,1.03,-.43);back.rotation.x=-.1;pod.add(back);
+  const backPad=new T.Mesh(new T.BoxGeometry(.68,.72,.05),podPad);backPad.position.set(0,1.06,-.325);backPad.rotation.x=-.1;pod.add(backPad);
   for(const side of [-1,1]){const armrest=new T.Mesh(new T.BoxGeometry(.13,.12,.48),podShell);armrest.position.set(side*.48,.76,-.08);pod.add(armrest);const rail=new T.Mesh(new T.BoxGeometry(.025,.035,.38),podGlow);rail.position.set(side*.48,.83,-.08);pod.add(rail)}
   const pedestal=new T.Mesh(new T.CylinderGeometry(.25,.34,.22,32),podShell);pedestal.position.set(0,.25,-.12);pod.add(pedestal);
   const ring=new T.Mesh(new T.TorusGeometry(.48,.035,10,48),podGlow);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,-.12);pod.add(ring);
@@ -1863,7 +1864,7 @@ canvas#c{z-index:4!important}
    bot.userData.lw.rotation.z=0;bot.userData.rw.rotation.z=0;
    bot.userData.ll.rotation.x=0;bot.userData.rl.rotation.x=0;
    bot.userData.lk.rotation.x=0;bot.userData.rk.rotation.x=0;
-   bot.userData.rig.position.y=.06;
+   bot.userData.rig.position.y=0;
    const pulse=2.65+.5*(.5+.5*Math.sin(t*1.45+i));bot.userData.light.emissiveIntensity=pulse;bot.userData.accent.emissiveIntensity=pulse*.55;
   });
   renderer.render(scene,camera);
