@@ -41,10 +41,9 @@ input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex
 <button id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
 <aside id="side">
   <div class="sideBrand"><strong>KODEX</strong><span>CREATIVE CONTROL DECK</span></div>
-  <button id="open3dLab" type="button" style="width:100%;margin:14px 0 12px;background:linear-gradient(110deg,#2859a5,#8b3db0,#df4f9b)!important">✧ Open 3D Worlds Lab</button>
   <label class="btn" for="file" style="display:block;text-align:center;background:#ff5fa2">📷 Choose photo</label>
   <input id="file" type="file" accept="image/*">
-  <h3>🎨 Themes</h3><div class="row" id="themes"></div>
+  <h3>🎨 Themes</h3><div class="row" id="themes"></div><div id="kodex3dThemeOptions" style="margin:8px 0 12px"><small style="display:block;margin:0 0 7px;color:#9feaff;letter-spacing:.12em;font-weight:800">✧ IMMERSIVE 3D THEMES</small><div class="row" id="kodex3dThemeButtons"></div></div>
   <h3>🎵 Music (original synth tunes)</h3><div class="row" id="songs"></div>
   <div class="row" style="margin-top:6px"><button id="stop">⏹ Stop</button></div>
   <h3>Play your own link</h3><input type="text" id="link" placeholder="YouTube, Spotify or .mp3 link">
@@ -71,30 +70,8 @@ input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex
   <h3>🎬 Video and camera</h3><div class="row"><label class="btn" for="vfile">🎞 Video to code</label><button id="cam">🤳 Live camera</button><button id="reel">⏺ Record build reel</button></div><input type="file" id="vfile" accept="video/*" hidden>
 
 </aside>
-<section id="kodex3dLab" aria-label="KODEX 3D Worlds Lab" hidden>
- <div class="k3d-shell">
-  <header class="k3d-head"><div><div class="k3d-eyebrow">KODEX / IMMERSIVE PLAYGROUND</div><h2>3D Worlds Lab</h2><p>Choose a world. Explore its motion. Your original Studio stays untouched.</p></div><button id="close3dLab" type="button" aria-label="Close 3D Worlds Lab">✕</button></header>
-  <div class="k3d-layout">
-   <nav class="k3d-picker" aria-label="3D mechanisms">
-    <button class="k3d-choice active" data-world="planet"><b>01</b><span>Floating 3D World</span><small>Planet · islands · orbit rings</small></button>
-    <button class="k3d-choice" data-world="portal"><b>02</b><span>Holographic Portal</span><small>Energy vortex · rotating gates</small></button>
-    <button class="k3d-choice" data-world="universe"><b>03</b><span>3D Particle Universe</span><small>Particle field · crystal core</small></button>
-    <button class="k3d-choice" data-world="studio"><b>04</b><span>Dynamic 3D Studio</span><small>Robot arm · work platform</small></button>
-    <button class="k3d-choice" data-world="weather"><b>05</b><span>Dynamic Weather World</span><small>Clouds · rain · lightning</small></button>
-    <button class="k3d-choice" data-world="orbit"><b>06</b><span>Mechanical Orbit System</span><small>Gyroscope · satellites</small></button>
-    <button class="k3d-choice" data-world="fantasy"><b>07</b><span>Dreamy Fantasy Scene</span><small>Floating island · castle · falls</small></button>
-    <button class="k3d-choice" data-world="mesh"><b>08</b><span>Interactive 3D Mesh</span><small>Live nodes · connected geometry</small></button>
-   </nav>
-   <div class="k3d-stage">
-    <canvas id="kodex3dCanvas" aria-label="Interactive Three.js 3D preview"></canvas>
-    <div id="k3dError" hidden style="position:absolute;inset:50px 16px 58px;display:grid;place-items:center;text-align:center;color:#c4d8ff;font-size:13px;pointer-events:none">Preparing the 3D scene…</div>
-    <div class="k3d-overlay"><span id="k3dName">FLOATING 3D WORLD</span><span id="k3dHint">Drag to rotate · scroll to zoom</span></div>
-    <div class="k3d-actions"><button id="k3dPause" type="button">Ⅱ Pause</button><button id="k3dReset" type="button">↺ Reset view</button><span id="k3dStatus">LIVE 3D · WEBGL</span></div>
-   </div>
-  </div>
-  <footer class="k3d-foot"><span>8 INTERACTIVE MECHANISMS</span><span>Desktop: drag / scroll · Mobile: touch / pinch</span><span>Animations run only while this section is open</span></footer>
- </div>
-</section>
+<div id="kodex3dLab" aria-hidden="true" hidden><canvas id="kodex3dCanvas" aria-label="Animated 3D theme background"></canvas><span id="k3dStatus" hidden>LIVE 3D</span><div id="k3dError" hidden></div></div>
+
 <div id="player"></div>
 <div id="dock" hidden>
   <button id="save">💾 Save</button><button id="share">📤 Share</button><button id="crash">💥 Crash pic</button><button id="reset">🔍 Fit</button>
@@ -1409,32 +1386,11 @@ aside#side{z-index:6}
 </script>
 
 <style id="kodex-3d-lab-style">
-#kodex3dLab{position:fixed;inset:0;z-index:1000;display:block;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#273c83 0%,#10152f 44%,#050712 100%);color:#f6f8ff;padding:clamp(12px,2vw,28px);font-family:Inter,system-ui,sans-serif}
+#kodex3dLab{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.34;mix-blend-mode:screen}
 #kodex3dLab[hidden]{display:none!important}
-.k3d-shell{max-width:1500px;min-height:calc(100dvh - 24px);margin:auto;display:flex;flex-direction:column;gap:16px}
-.k3d-head{display:flex;justify-content:space-between;align-items:center;gap:18px}
-.k3d-eyebrow{font-size:10px;letter-spacing:.24em;color:#8feaff;font-weight:800}
-.k3d-head h2{font-size:clamp(25px,4vw,42px);margin:5px 0 2px;letter-spacing:-.04em}
-.k3d-head p{font-size:13px;color:#aebbe0;margin:0}
-#close3dLab{width:42px;height:42px;font-size:19px}
-.k3d-layout{display:grid;grid-template-columns:minmax(220px,285px) minmax(0,1fr);gap:14px;flex:1;min-height:540px}
-.k3d-picker{display:grid;grid-template-columns:1fr;gap:8px;align-content:start;overflow:auto;max-height:calc(100dvh - 190px);padding:2px 5px 2px 2px}
-.k3d-choice{display:grid;grid-template-columns:32px 1fr;gap:2px 9px;text-align:left;padding:12px!important;border:1px solid #9db9ff2c!important;background:linear-gradient(145deg,#17264bd9,#0b1227eF)!important;border-radius:13px!important;min-height:65px}
-.k3d-choice b{grid-row:1/3;align-self:center;color:#78eaff;font-size:11px}
-.k3d-choice span{font-size:12px;font-weight:800}
-.k3d-choice small{font-size:10px;color:#9baed7}
-.k3d-choice.active{border-color:#78edff!important;background:linear-gradient(115deg,#1b4b70,#5a2f83)!important;box-shadow:0 0 22px #5b9cff35!important}
-.k3d-stage{position:relative;min-height:520px;overflow:hidden;border:1px solid #a3c8ff42;border-radius:20px;background:radial-gradient(ellipse at 50% 48%,#252b66,#090d20 70%);box-shadow:0 25px 90px #0008,inset 0 0 55px #80baff0b}
-#kodex3dCanvas{display:block;width:100%;height:100%;min-height:520px;touch-action:none}#k3dError[hidden]{display:none!important}
-.k3d-overlay{position:absolute;top:17px;left:18px;right:18px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 2px 12px #000}
-.k3d-overlay span:first-child{font-size:10px;letter-spacing:.2em;color:#a8f6ff;font-weight:900}
-.k3d-overlay span:last-child{font-size:10px;color:#c4c9e7}
-.k3d-actions{position:absolute;bottom:15px;left:15px;right:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.k3d-actions button{font-size:11px;padding:9px 13px!important}
-#k3dStatus{margin-left:auto;font-size:9px;letter-spacing:.15em;color:#8fffd5}
-.k3d-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#8294c4;font-size:9px;letter-spacing:.1em}
-@media(max-width:760px){#kodex3dLab{padding:12px}.k3d-shell{min-height:calc(100dvh - 24px)}.k3d-layout{display:flex;flex-direction:column;min-height:0}.k3d-picker{display:flex;overflow-x:auto;max-height:none;padding:2px 0 8px;scroll-snap-type:x mandatory}.k3d-choice{min-width:190px;scroll-snap-align:start}.k3d-stage{min-height:56vh;flex:1}.k3d-stage canvas{min-height:56vh}.k3d-overlay{top:12px;left:12px;right:12px}.k3d-overlay span:last-child{display:none}.k3d-foot{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.k3d-choice{transition:none!important}}
+#kodex3dCanvas{display:block;width:100%;height:100%;min-height:100%;touch-action:none}
+@media(max-width:760px){#kodex3dLab{opacity:.22}}
+@media(prefers-reduced-motion:reduce){#kodex3dLab{opacity:.12}}
 </style>
 <script id="KODEX_3D_WORLDS_LAB">
 (()=>{'use strict';
@@ -1545,17 +1501,51 @@ aside#side{z-index:6}
   camera.lookAt(0,0,0);
   renderer.render(scene,camera);
  }
- function open(){root.hidden=false;$('k3dError').hidden=true;if(!renderer)init();resize();running=true;last=0;cancelAnimationFrame(raf);if(renderer)raf=requestAnimationFrame(animate)}
- function close(){running=false;cancelAnimationFrame(raf);root.hidden=true}
- function choose(id){active=id;document.querySelectorAll('.k3d-choice').forEach(b=>b.classList.toggle('active',b.dataset.world===id));$('k3dName').textContent=names[id];rotX=rotY=0;zoom=1;if(scene)build(id)}
- $('open3dLab').addEventListener('click',open);$('close3dLab').addEventListener('click',close);
- document.querySelectorAll('.k3d-choice').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.world)));
- $('k3dPause').addEventListener('click',()=>{running=!running;$('k3dPause').textContent=running?'Ⅱ Pause':'▶ Resume';if(running)raf=requestAnimationFrame(animate);else cancelAnimationFrame(raf)});
- $('k3dReset').addEventListener('click',()=>{rotX=rotY=0;zoom=1;camera.position.set(0,0,10);camera.lookAt(0,0,0)});
- canvas.addEventListener('pointerdown',e=>{drag=true;downX=e.clientX;downY=e.clientY;px=rotY;py=rotX;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;rotY=px+(e.clientX-downX)*.008;rotX=Math.max(-.8,Math.min(.8,py+(e.clientY-downY)*.008))});
- canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.8,zoom+e.deltaY*.001))},{passive:false});
- window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)close()});
+
+ function activate(id){
+  active=id;root.hidden=false;root.setAttribute('aria-hidden','false');
+  if(!renderer)init();else build(active);
+  resize();running=true;last=0;cancelAnimationFrame(raf);
+  if(renderer)raf=requestAnimationFrame(animate);
+ }
+ function deactivate(){running=false;cancelAnimationFrame(raf);root.hidden=true;root.setAttribute('aria-hidden','true')}
+ window.KODEX3DTheme={activate,deactivate,available:Object.keys(names)};
+ window.addEventListener('resize',resize);
+})();
+</script>
+
+<script id="KODEX_3D_THEME_INTEGRATION">
+(()=> {
+ const defs=[
+  ['Floating World','planet',['#06152b','#174a75','#69eaff','bubble']],
+  ['Holographic Portal','portal',['#100629','#352078','#ff79d6','star']],
+  ['Particle Universe','universe',['#080b2c','#263a82','#8ff5ff','star']],
+  ['Dynamic 3D Studio','studio',['#101b31','#24496b','#62eaff','grid']],
+  ['Weather World','weather',['#071a35','#315a83','#b7eaff','snow']],
+  ['Mechanical Orbit','orbit',['#21102c','#49306e','#ff9bcb','star']],
+  ['Fantasy Islands','fantasy',['#102b3b','#276d75','#83ffd1','aurora']],
+  ['Living Mesh','mesh',['#10102d','#32336d','#b58cff','grid']]
+ ];
+ const wrap=document.getElementById('kodex3dThemeButtons'),normal=document.getElementById('themes');
+ if(!wrap||!normal||!window.KODEX3DTheme)return;
+ const original=typeof setTheme==='function'?setTheme:(window.setTheme||(()=>{}));
+ const names=new Set(defs.map(d=>d[0]));
+ const wrapped=function(n){if(!names.has(n))window.KODEX3DTheme.deactivate();original(n)};
+ window.setTheme=wrapped;
+ try{setTheme=wrapped}catch(e){}
+ defs.forEach(([label,id,palette])=>{
+  if(typeof THEMES!=='undefined')THEMES[label]=palette;
+  const b=document.createElement('button');b.type='button';b.textContent='✧ '+label;b.dataset.kodex3dTheme=id;
+  b.style.cssText='border:1px solid #79eaff55;background:linear-gradient(120deg,#142d50,#35245e)!important;color:#eafaff;border-radius:12px;padding:8px 11px;margin:3px;font-size:11px';
+  b.addEventListener('click',()=>{
+   if(typeof THEMES!=='undefined')THEMES[label]=palette;
+   wrapped(label);window.KODEX3DTheme.activate(id);
+   [...wrap.querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));
+   [...normal.querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
+   try{localStorage.setItem('kodex-theme',label)}catch(e){}
+  });
+  wrap.appendChild(b);
+ });
+ try{const saved=localStorage.getItem('kodex-theme');const d=defs.find(x=>x[0]===saved);if(d){THEMES[d[0]]=d[2];wrapped(d[0]);window.KODEX3DTheme.activate(d[1]);const b=wrap.querySelector('[data-kodex3d-theme="'+d[1]+'"]');if(b)b.classList.add('on')}}catch(e){}
 })();
 </script>
