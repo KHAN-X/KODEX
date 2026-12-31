@@ -87,6 +87,7 @@ input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;flex
    </nav>
    <div class="k3d-stage">
     <canvas id="kodex3dCanvas" aria-label="Interactive Three.js 3D preview"></canvas>
+    <div id="k3dError" hidden style="position:absolute;inset:50px 16px 58px;display:grid;place-items:center;text-align:center;color:#c4d8ff;font-size:13px;pointer-events:none">Preparing the 3D scene…</div>
     <div class="k3d-overlay"><span id="k3dName">FLOATING 3D WORLD</span><span id="k3dHint">Drag to rotate · scroll to zoom</span></div>
     <div class="k3d-actions"><button id="k3dPause" type="button">Ⅱ Pause</button><button id="k3dReset" type="button">↺ Reset view</button><span id="k3dStatus">LIVE 3D · WEBGL</span></div>
    </div>
@@ -1424,7 +1425,7 @@ aside#side{z-index:6}
 .k3d-choice small{font-size:10px;color:#9baed7}
 .k3d-choice.active{border-color:#78edff!important;background:linear-gradient(115deg,#1b4b70,#5a2f83)!important;box-shadow:0 0 22px #5b9cff35!important}
 .k3d-stage{position:relative;min-height:520px;overflow:hidden;border:1px solid #a3c8ff42;border-radius:20px;background:radial-gradient(ellipse at 50% 48%,#252b66,#090d20 70%);box-shadow:0 25px 90px #0008,inset 0 0 55px #80baff0b}
-#kodex3dCanvas{display:block;width:100%;height:100%;min-height:520px;touch-action:none}
+#kodex3dCanvas{display:block;width:100%;height:100%;min-height:520px;touch-action:none}#k3dError[hidden]{display:none!important}
 .k3d-overlay{position:absolute;top:17px;left:18px;right:18px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 2px 12px #000}
 .k3d-overlay span:first-child{font-size:10px;letter-spacing:.2em;color:#a8f6ff;font-weight:900}
 .k3d-overlay span:last-child{font-size:10px;color:#c4c9e7}
@@ -1498,8 +1499,8 @@ aside#side{z-index:6}
   }
   return world;
  }
- function init(){if(!window.THREE){$('k3dStatus').textContent='LOADING 3D ENGINE';const sc=document.createElement('script');sc.src='https://unpkg.com/three@0.128.0/build/three.min.js';sc.onload=()=>{if(!renderer)init()};sc.onerror=()=>{$('k3dStatus').textContent='3D ENGINE UNAVAILABLE'};document.head.appendChild(sc);return}
-  try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1:1.35));renderer.setClearColor(0x050817,0);scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090d20,.025);camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,0,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x16112d,1.7));const a=new THREE.PointLight(0x78eaff,2.2,30);a.position.set(-5,5,7);scene.add(a);const b=new THREE.PointLight(0xff6fc8,2,30);b.position.set(5,-3,4);scene.add(b);build(active);resize();$('k3dStatus').textContent='LIVE 3D · WEBGL'}catch(e){$('k3dStatus').textContent='WEBGL NOT AVAILABLE';console.error('KODEX 3D Lab:',e)}
+ function init(){if(!window.THREE){$('k3dStatus').textContent='LOADING 3D ENGINE…';const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=()=>{if(!renderer){init();if(running){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(animate)}}};sc.onerror=()=>{$('k3dStatus').textContent='3D ENGINE BLOCKED — RELOAD TO RETRY';$('k3dError').hidden=false};document.head.appendChild(sc);return}
+  try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1:1.35));renderer.setClearColor(0x050817,0);scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090d20,.025);camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,0,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x16112d,1.7));const a=new THREE.PointLight(0x78eaff,2.2,30);a.position.set(-5,5,7);scene.add(a);const b=new THREE.PointLight(0xff6fc8,2,30);b.position.set(5,-3,4);scene.add(b);build(active);resize();$('k3dStatus').textContent='LIVE 3D · WEBGL'}catch(e){$('k3dStatus').textContent='3D RENDER ERROR';$('k3dError').hidden=false;$('k3dError').textContent='3D could not start: '+(e&&e.message?e.message:'WebGL unavailable')+'. Try reloading or another browser.';console.error('KODEX 3D Lab:',e)}
  }
  function resize(){if(!renderer)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
  function animate(ms){
@@ -1544,7 +1545,7 @@ aside#side{z-index:6}
   camera.lookAt(0,0,0);
   renderer.render(scene,camera);
  }
- function open(){root.hidden=false;if(!renderer)init();resize();running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(animate)}
+ function open(){root.hidden=false;$('k3dError').hidden=true;if(!renderer)init();resize();running=true;last=0;cancelAnimationFrame(raf);if(renderer)raf=requestAnimationFrame(animate)}
  function close(){running=false;cancelAnimationFrame(raf);root.hidden=true}
  function choose(id){active=id;document.querySelectorAll('.k3d-choice').forEach(b=>b.classList.toggle('active',b.dataset.world===id));$('k3dName').textContent=names[id];rotX=rotY=0;zoom=1;if(scene)build(id)}
  $('open3dLab').addEventListener('click',open);$('close3dLab').addEventListener('click',close);
