@@ -1730,71 +1730,88 @@ aside#side{z-index:6}
  const colors=[0x63ddff,0xff83bd,0xffc56d,0x78edb0,0xb99aff,0xffa16d];
  const names=['Pixie','Orbit','Mochi','Bolt','Sprout','Bunbun'];
  function makeBot(i){
-  const root=new T.Group(), rig=new T.Group();root.add(rig);
-  const accent=mat(colors[i],.55,.2,colors[i]), light=new T.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:3.0,metalness:.22,roughness:.24});
-  // Human-like silhouette: shaped torso, waist, pelvis, neck and softly sculpted face.
-  capsule(rig,shell,0,1.18,.045,.345,.49,.235);
-  capsule(rig,pearl,0,1.19,.13,.302,.425,.17);
-  capsule(rig,graphite,0,.58,0,.23,.25,.18);
-  capsule(rig,pearl,0,.38,0,.31,.19,.2);
-  sphere(rig,gold,0,.83,.29,.045,.045,.025);
-  // Shoulder and chest circuit paths.
-  for(const side of [-1,1]){
-   line(rig,[[side*.08,1.48,.25],[side*.2,1.34,.29],[side*.26,1.13,.28],[side*.19,.96,.3],[side*.08,.87,.3]],gold,.012);
-   sphere(rig,light,side*.26,1.12,.29,.035,.035,.025);
-  }
-  line(rig,[[-.1,.58,.18],[0,.72,.25],[.1,.58,.18]],gold,.012);
-  const neck=link(rig,shell,.19,.085);neck.position.set(0,1.54,0);
-  const head=new T.Group();head.position.set(0,1.78,0);head.scale.setScalar(1.13);rig.add(head);
-  capsule(head,face,0,0,0,.292,.345,.25);
-  capsule(head,pearl,0,-.09,.13,.225,.205,.16);
-  // Face plate, expressive luminous eyes, nose bridge and subtle mouth grille.
-  capsule(head,black,0,.015,.205,.225,.115,.075);
-  for(const x of [-.095,.095]){
-   sphere(head,light,x,.025,.285,.061,.045,.026);
-   sphere(head,pearl,x,.025,.29,.012,.012,.009);
-   line(head,[[x*.7,.1,.265],[x*1.15,.12,.245]],gold,.009);
-  }
-  capsule(head,shell,0,-.09,.27,.025,.075,.035);
-  line(head,[[-.07,-.205,.265],[0,-.22,.28],[.07,-.205,.265]],gold,.008);
-  // Fine gold temple traces and circular ear actuator.
-  for(const side of [-1,1]){
-   sphere(head,graphite,side*.265,-.015,0,.07,.13,.13);
-   sphere(head,gold,side*.31,-.015,.01,.025,.055,.055);
-   line(head,[[side*.2,.12,.13],[side*.28,.08,.04],[side*.29,-.08,.04]],gold,.009);
-  }
-  // Light, thin optical frame inspired by the supplied portrait.
-  for(const side of [-1,1]){
-   const frame=new T.Mesh(new T.TorusGeometry(.105,.009,6,28),gold);frame.position.set(side*.105,.025,.287);head.add(frame);
-  }
-  line(head,[[-.01,.025,.29],[.01,.025,.29]],gold,.008);
-  // Articulated arms: shoulder -> upper arm -> elbow -> forearm -> wrist -> five-finger hand.
+  const variant=i%3,root=new T.Group(),rig=new T.Group();root.add(rig);
+  const accent=mat(colors[i],.55,.2,colors[i]), light=new T.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:2.4,metalness:.18,roughness:.25});
+  const hoodie=new T.MeshStandardMaterial({color:0x777b8a,metalness:.12,roughness:.78});
+  const blackCloth=new T.MeshStandardMaterial({color:0x101522,metalness:.28,roughness:.52});
+  const soft=new T.MeshPhysicalMaterial({color:0xbdf6ed,metalness:0,roughness:.82,clearcoat:.12,clearcoatRoughness:.65});
+  const visor=new T.MeshPhysicalMaterial({color:0x090d18,metalness:.38,roughness:.2,clearcoat:1,clearcoatRoughness:.12});
+  const pink=new T.MeshStandardMaterial({color:0xffa1bd,emissive:0xff6d9c,emissiveIntensity:3.1,roughness:.2});
+  const white=new T.MeshStandardMaterial({color:0xe6edf5,metalness:.16,roughness:.4});
   const joints={};
-  for(const side of [-1,1]){
-   const shoulder=new T.Group();shoulder.position.set(side*.34,1.39,0);rig.add(shoulder);
-   sphere(shoulder,graphite,0,0,0,.145,.16,.15);sphere(shoulder,light,side*.015,0,.13,.045,.045,.025);
-   const upper=link(shoulder,shell,.39,.095);upper.position.set(0,-.19,0);
-   const elbow=new T.Group();elbow.position.set(0,-.39,0);upper.add(elbow);sphere(elbow,joint,0,0,0,.105,.105,.105);sphere(elbow,gold,0,0,.09,.035,.035,.02);
-   const fore=link(elbow,pearl,.36,.078);fore.position.set(0,-.18,0);
-   const wrist=new T.Group();wrist.position.set(0,-.36,0);fore.add(wrist);sphere(wrist,joint,0,0,0,.075,.075,.075);
-   capsule(wrist,shell,0,-.09,.015,.105,.12,.07);
-   for(let f=0;f<4;f++){const finger=link(wrist,pearl,.105,.018);finger.position.set((f-1.5)*.042,-.16,.02);finger.rotation.z=(f-1.5)*-.12}
-   const thumb=link(wrist,shell,.105,.024);thumb.position.set(side*.105,-.085,.035);thumb.rotation.z=-side*.75;
-   joints[side<0?'lu':'ru']=upper;joints[side<0?'le':'re']=elbow;joints[side<0?'lf':'rf']=fore;joints[side<0?'lw':'rw']=wrist;
+  const makeHeart=(parent)=>{
+   const sh=new T.Shape();sh.moveTo(0,-.18);sh.bezierCurveTo(-.12,-.05,-.34,.12,-.28,.3);sh.bezierCurveTo(-.22,.48,.02,.43,.1,.27);sh.bezierCurveTo(.22,.46,.46,.42,.48,.22);sh.bezierCurveTo(.5,.05,.22,-.12,.1,-.24);sh.closePath();
+   const geo=new T.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035});
+   const h=new T.Mesh(geo,new T.MeshPhysicalMaterial({color:0xff9cce,emissive:0xff6eb7,emissiveIntensity:2.1,roughness:.2,metalness:.08,transparent:true,opacity:.96}));
+   h.scale.set(.48,.48,.48);h.position.set(0,.94,.56);parent.add(h);return h;
+  };
+  // Three distinct character silhouettes, each built from real Three.js geometry.
+  if(variant===1){
+   // Mochi-style soft heart buddy: one continuous rounded plush silhouette.
+   capsule(rig,soft,0,.98,0,.48,.82,.39);
+   capsule(rig,soft,0,.24,.02,.21,.2,.2);
+   const blush=new T.MeshStandardMaterial({color:0xffa8b8,roughness:.9});
+   for(const x of [-1,1]){sphere(rig,soft,x*.34,.94,.05,.22,.28,.24);sphere(rig,blush,x*.2,1.19,.335,.07,.045,.018);sphere(rig,visor,x*.12,1.35,.345,.035,.045,.018)}
+   const faceLine=new T.Mesh(new T.TorusGeometry(.045,.008,6,20),pink);faceLine.position.set(0,1.23,.365);faceLine.scale.set(1.7,.45,1);rig.add(faceLine);
+   makeHeart(rig);
+   const neck=link(rig,soft,.12,.07);neck.position.set(0,1.67,0);
+   const head=new T.Group();head.position.set(0,1.65,0);rig.add(head);sphere(head,soft,0,0,0,.46,.52,.38);
+   for(const x of [-1,1])sphere(head,visor,x*.14,.06,.34,.045,.055,.025);
+   for(const side of [-1,1]){
+    const arm=new T.Group();arm.position.set(side*.39,1.03,.02);rig.add(arm);
+    capsule(arm,soft,0,-.18,.04,.17,.28,.17);arm.rotation.z=side*.58;
+    const elbow=new T.Group();elbow.position.set(0,-.38,.1);arm.add(elbow);capsule(elbow,soft,0,-.12,.03,.15,.2,.15);
+    const fore=link(elbow,soft,.25,.1);fore.position.y=-.22;
+    const wrist=new T.Group();wrist.position.y=-.25;fore.add(wrist);sphere(wrist,soft,0,-.07,.04,.12,.12,.12);
+    joints[side<0?'lu':'ru']=arm;joints[side<0?'le':'re']=elbow;joints[side<0?'lf':'rf']=fore;joints[side<0?'lw':'rw']=wrist;
+   }
+  }else{
+   // Hoodie bot and Shadow cat bot share articulated streetwear proportions.
+   const cloth=variant===0?hoodie:blackCloth, headMat=variant===0?visor:visor, eyeMat=variant===0?pink:light;
+   capsule(rig,cloth,0,1.12,0,.43,.53,.29);
+   capsule(rig,cloth,0,.56,0,.34,.27,.25);
+   capsule(rig,blackCloth,0,.27,0,.34,.19,.25);
+   const pocket=new T.Mesh(new T.BoxGeometry(.43,.2,.045),variant===0?hoodie:blackCloth);pocket.position.set(0,.96,.29);rig.add(pocket);
+   const neck=link(rig,joint,.18,.09);neck.position.set(0,1.55,0);
+   const head=new T.Group();head.position.set(0,1.94,0);rig.add(head);
+   sphere(head,headMat,0,0,0,.48,.49,.4);
+   if(variant===0){
+    // Oversized fabric hood around a dark glass visor; no cap or extra costume parts.
+    const hood=new T.Mesh(new T.TorusGeometry(.43,.16,14,48),hoodie);hood.position.set(0,.02,-.04);hood.scale.set(1.02,1.12,.78);head.add(hood);
+    sphere(head,visor,0,-.02,.315,.38,.3,.14);
+    for(const x of [-1,1]){const eyeBar=new T.Mesh(new T.BoxGeometry(.095,.22,.035),pink);eyeBar.position.set(x*.145,.015,.455);eyeBar.rotation.z=x*-.18;head.add(eyeBar)}
+    for(const x of [-1,1]){line(head,[[x*.12,-.42,.25],[x*.16,-.77,.28]],pink,.012)}
+   }else{
+    // Shadow bot: angular cat ears, luminous eyes and circular headphone actuators.
+    for(const x of [-1,1]){const ear=new T.Mesh(new T.ConeGeometry(.19,.48,5),blackCloth);ear.position.set(x*.32,.46,0);ear.rotation.z=x*-.2;head.add(ear)}
+    sphere(head,visor,0,-.01,.32,.39,.27,.13);
+    for(const x of [-1,1]){const eyeShape=new T.Mesh(new T.BoxGeometry(.18,.075,.035),light);eyeShape.position.set(x*.16,.015,.445);eyeShape.rotation.z=x*-.28;head.add(eyeShape)}
+    for(const x of [-1,1]){const cup=new T.Mesh(new T.TorusGeometry(.19,.055,10,32),gold);cup.position.set(x*.46,-.03,0);cup.rotation.y=Math.PI/2;head.add(cup);sphere(head,blackCloth,x*.47,-.03,0,.11,.16,.16)}
+   }
+   for(const side of [-1,1]){
+    const shoulder=new T.Group();shoulder.position.set(side*.4,1.42,0);rig.add(shoulder);
+    sphere(shoulder,cloth,0,0,0,.17,.18,.17);
+    const upper=link(shoulder,cloth,.42,.115);upper.position.y=-.2;
+    const elbow=new T.Group();elbow.position.y=-.42;upper.add(elbow);sphere(elbow,joint,0,0,0,.1,.1,.1);
+    const fore=link(elbow,cloth,.34,.105);fore.position.y=-.17;
+    const wrist=new T.Group();wrist.position.y=-.34;fore.add(wrist);sphere(wrist,blackCloth,0,-.05,.02,.13,.13,.11);
+    for(let f=0;f<4;f++){const finger=link(wrist,blackCloth,.1,.022);finger.position.set((f-1.5)*.045,-.14,.02)}
+    joints[side<0?'lu':'ru']=upper;joints[side<0?'le':'re']=elbow;joints[side<0?'lf':'rf']=fore;joints[side<0?'lw':'rw']=wrist;
+   }
   }
-  // Hip joints, tapered legs, knees, ankles and planted feet.
+  // Shared planted legs and sneaker-like feet keep the characters grounded.
   for(const side of [-1,1]){
-   const hip=new T.Group();hip.position.set(side*.17,.31,0);rig.add(hip);sphere(hip,graphite,0,0,0,.14,.15,.15);
-   const thigh=link(hip,shell,.43,.115);thigh.position.y=-.21;
-   const knee=new T.Group();knee.position.y=-.43;thigh.add(knee);sphere(knee,gold,0,0,.07,.035,.035,.025);
-   const shin=link(knee,pearl,.4,.09);shin.position.y=-.2;
-   const ankle=new T.Group();ankle.position.y=-.4;shin.add(ankle);
-   capsule(ankle,graphite,0,-.025,.055,.11,.075,.19);
+   const hip=new T.Group();hip.position.set(side*.19,.22,0);rig.add(hip);sphere(hip,variant===1?soft:blackCloth,0,0,0,.15,.16,.15);
+   const thigh=link(hip,variant===1?soft:(variant===0?blackCloth:blackCloth),.4,.13);thigh.position.y=-.2;
+   const knee=new T.Group();knee.position.y=-.4;thigh.add(knee);sphere(knee,joint,0,0,.05,.1,.1,.1);
+   const shin=link(knee,variant===1?soft:blackCloth,.36,.105);shin.position.y=-.18;
+   const ankle=new T.Group();ankle.position.y=-.36;shin.add(ankle);
+   capsule(ankle,white,0,-.04,.1,.16,.1,.24);
    joints[side<0?'ll':'rl']=hip;joints[side<0?'lk':'rk']=knee;
   }
   const label=document.createElement('canvas');label.width=256;label.height=64;const ctx=label.getContext('2d');ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#7deaff';ctx.shadowBlur=14;ctx.fillText((window.names&&window.names[i])||names[i],128,43);
   const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(label),transparent:true,depthWrite:false}));sprite.scale.set(.8,.2,1);sprite.position.set(0,-.1,.08);root.add(sprite);
-  root.userData={...joints,head,rig,light,accent,phase:i*1.07,vel:{},target:{}};root.scale.setScalar(innerWidth<600?.43:.58);scene.add(root);return root;
+  root.userData={...joints,head,rig,light,accent,phase:i*1.07,variant};root.scale.setScalar(innerWidth<600?.43:.58);scene.add(root);return root;
  }
  const bots=names.map((_,i)=>makeBot(i));
  const dampVelocity=new WeakMap();const damp=(obj,key,target,dt,k=18,d=7)=>{let vel=dampVelocity.get(obj);if(!vel){vel={};dampVelocity.set(obj,vel)}vel[key]=(vel[key]||0)+(target-obj[key])*k*dt;vel[key]*=Math.exp(-d*dt);obj[key]+=vel[key]*dt};
