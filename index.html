@@ -1440,6 +1440,45 @@ aside#side{z-index:6}
   rig.userData.spin=true;
   return rig;
  }
+
+ function addKineticEngine(parent){
+  const rig=group();rig.position.set(2.05,-1.05,-1.05);rig.scale.setScalar(mobile?.66:.9);parent.add(rig);
+  const frameMat=new THREE.MeshStandardMaterial({color:'#9bb9dc',metalness:.88,roughness:.19,emissive:'#315b9b',emissiveIntensity:.22});
+  const glowMat=new THREE.MeshBasicMaterial({color:'#73f4ff'});
+  const core=add(rig,new THREE.CylinderGeometry(.42,.42,.42,32),new THREE.MeshPhysicalMaterial({color:'#68eaff',metalness:.75,roughness:.12,emissive:'#1688ff',emissiveIntensity:1.25}),0,0,0);
+  core.userData.pulse=true;
+  const rotor=group();rig.add(rotor);
+  for(let i=0;i<10;i++){
+   const blade=add(rotor,new THREE.BoxGeometry(.16,.9,.12),frameMat,0,.67,0);
+   blade.rotation.z=i*Math.PI/5;
+  }
+  rotor.userData.rotor=true;
+  const inner=ring(rig,.92,.045,'#ff7bce',Math.PI/2,.2,0);
+  inner.userData.rotor=true;
+  const outer=ring(rig,1.25,.025,'#70efff',Math.PI/2,-.25,.2);
+  outer.userData.rotorReverse=true;
+  const g1=buildGear(rig,.5,12,'#73eaff',.025);g1.position.set(-1.12,-.48,.1);
+  const g2=buildGear(rig,.38,10,'#ff8bcb',-.031);g2.position.set(-1.88,-.48,.1);
+  const beam=add(rig,new THREE.CylinderGeometry(.035,.035,2.1,10),glowMat,-1.5,.25,-.18);
+  beam.rotation.z=Math.PI/2;
+  const piston=group();piston.position.set(1.15,-.95,.2);rig.add(piston);
+  add(piston,new THREE.CylinderGeometry(.13,.13,.95,16),frameMat,0,-.48,0);
+  add(piston,new THREE.SphereGeometry(.2,16,12),new THREE.MeshPhysicalMaterial({color:'#ff8dcf',metalness:.6,roughness:.15,emissive:'#a72a79',emissiveIntensity:.6}),0,-.98,0);
+  piston.userData.stroke=true;
+  const linkage=group();linkage.position.set(1.15,-.02,.18);rig.add(linkage);
+  add(linkage,new THREE.BoxGeometry(.12,1.05,.12),frameMat,0,.5,0);
+  add(linkage,new THREE.SphereGeometry(.17,16,12),glowMat,0,1.03,0);
+  linkage.userData.linkage=true;
+  const orbiters=group();rig.add(orbiters);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4;
+   const bead=add(orbiters,new THREE.SphereGeometry(.065,10,8),basic(i%2?'#ff79c8':'#83f7ff',.8),Math.cos(a)*1.58,Math.sin(a)*1.58,.24);
+   bead.userData.orbitSmall={phase:a,r:1.58};
+  }
+  orbiters.userData.orbitGroup=true;
+  rig.userData.float=1.3;
+  return rig;
+ }
  function build(id){
   if(world)scene.remove(world);world=group();scene.add(world);stars(world,mobile?180:480,22);
   const lights=[new THREE.PointLight('#72eaff',2.8,18),new THREE.PointLight('#ff6fc8',2.1,16),new THREE.PointLight('#a48bff',2.4,18)];lights[0].position.set(-4,4,4);lights[1].position.set(4,-1,2);lights[2].position.set(0,5,-5);lights.forEach(l=>world.add(l));
@@ -1489,6 +1528,7 @@ aside#side{z-index:6}
    const outer=ring(p,2.35,.018,'#a77bff',1,.4,.3);outer.userData.spin=true;wire.userData.mesh=true;p.userData.wire=wire;p.userData.nodes=nodes;
   }
   addClockwork(world);
+  addKineticEngine(world);
   return world;
  }
  function init(){if(!window.THREE){$('k3dStatus').textContent='LOADING 3D ENGINE…';const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=()=>{if(!renderer){init();if(running){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(animate)}}};sc.onerror=()=>{$('k3dStatus').textContent='3D ENGINE BLOCKED — RELOAD TO RETRY';$('k3dError').hidden=false};document.head.appendChild(sc);return}
@@ -1507,6 +1547,12 @@ aside#side{z-index:6}
    world.traverse(o=>{
     if(o.userData.spin){o.rotation.y+=.006;o.rotation.x+=.002}
     if(o.userData.gearSpeed)o.rotation.z+=o.userData.gearSpeed;
+    if(o.userData.rotor)o.rotation.y+=.024;
+    if(o.userData.rotorReverse)o.rotation.z-=.014;
+    if(o.userData.stroke)o.position.y=-.95+Math.sin(t*3.1)*.3;
+    if(o.userData.linkage)o.rotation.z=Math.sin(t*3.1)*.42;
+    if(o.userData.orbitSmall){const q=o.userData.orbitSmall;o.position.set(Math.cos(t*.85+q.phase)*q.r,Math.sin(t*.85+q.phase)*q.r,.24+Math.sin(t*1.4+q.phase)*.18);}
+    if(o.userData.orbitGroup)o.rotation.z+=.008;
     if(o.userData.piston)o.position.y=-1.2+Math.sin(t*2.4)*.22;
     if(o.userData.pulse)o.scale.setScalar(1+.08*Math.sin(t*2));
     if(o.userData.float!==undefined){
