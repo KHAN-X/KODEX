@@ -139,7 +139,7 @@ body:before{content:"KODEX";position:fixed;z-index:5;top:calc(env(safe-area-inse
 <button id="stoprec" hidden>⏹ Stop recording</button>
 <div id="modal" hidden><img id="preview" alt="card preview"><div class="row"><button id="msave">💾 Save</button><button id="mshare">📤 Share</button><button id="mclose">✖ Close</button></div></div>
 <div id="game" hidden><div id="pz"></div><button id="gclose">✖ Close</button></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="robotSpeech" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
 const COL=['#ff8fb1','#63e6ff','#ffd35a','#8dff9e','#c5a3ff','#ffab6b'];
@@ -477,8 +477,9 @@ function frame(ms){requestAnimationFrame(frame);if(kodexMobile&&ms-kodexFrameLas
   const [text,at,i]=note, idle=(now%9<3&&state!=='build');
   const who=now-at<3.5?i:team()[(now/9|0)%team().length];
   const msg=now-at<3.5?text:idle?['Poke me!','I love letters','Try a restyle!','Turn on water 💧'][(now/9|0)%4]:'';
-  if(msg){g.font='bold 12px system-ui';const w=g.measureText(msg).width+18,x=Math.max(4,Math.min(W-w-4,bots[who].x-w/2)),y=Math.max(48,bots[who].y-80*robotScale());
-    g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(x,y,w,24,12):g.rect(x,y,w,24);g.fill();g.fillStyle='#1d1650';g.fillText(msg,x+w/2,y+12)}
+  const speech=$('robotSpeech');
+  if(speech&&msg){speech.textContent=msg;speech.style.display='block';speech.style.left=Math.max(4,Math.min(W-190,bots[who].x-70))+'px';speech.style.top=Math.max(58,bots[who].y-82*robotScale())+'px'}
+  else if(speech){speech.style.display='none'}
   if(now-cheer<5&&!lite){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const a=(now-cheer+k*.37)%1.2,x=W*(.15+.23*k),y=H*(.18+.1*(k%2));g.globalAlpha=Math.max(0,1-a);for(let i=0;i<22;i++){const r=i*.2856;oval(x+Math.cos(r)*a*80,y+Math.sin(r)*a*80+a*a*30,2.5,2.5,COL[k])}}g.restore()}
   g.textAlign='center';
   if(now-cheer<4)for(let k=0;k<80;k++){g.fillStyle=COL[k%6];g.fillRect((k*97.3)%W+Math.sin(now*3+k)*12,(now-cheer)*(150+k%7*40)-(k*37)%200,5,9)}
@@ -1859,3 +1860,12 @@ canvas#c{z-index:4!important}
  animate(0);
 })();
 </script>
+<style id="kodex-robot-visibility-hotfix">
+/* Keep the WebGL characters above the opaque art canvas; keep speech/UI above them. */
+canvas#c{z-index:2!important}
+#kodex3dLab{z-index:1!important}
+#kodexHumanoid3D{position:fixed!important;inset:0!important;z-index:6!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+#kodexHumanoid3D canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:6!important;display:block!important;visibility:visible!important;opacity:1!important}
+#robotSpeech{position:fixed;z-index:7;display:none;max-width:min(190px,48vw);padding:7px 11px;border-radius:18px;background:#fff;color:#1d1650;font:700 12px/1.25 system-ui,sans-serif;box-shadow:0 3px 18px #8deaff66;pointer-events:none;white-space:normal}
+#menu,#side,#dock,#vdock,#toast,#modal,#game,#stoprec{z-index:8!important}
+</style>
